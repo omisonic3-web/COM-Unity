@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Dashboard from './Dashboard';
+import PublicDiscovery from './PublicDiscovery';
 import {
   Globe2, HeartHandshake, Users, ShieldCheck, ArrowRight, HandHeart,
   MessageCircle, FolderKanban, X, LoaderCircle
@@ -94,7 +95,8 @@ function App() {
 
         <nav>
           <a href="#despre">Despre</a>
-          <a href="#comunitate">Comunitate</a>
+          <a href="#descopera">Descoperă</a>
+          <a href="#comunitate">Despre platformă</a>
           <a href="#proiecte">Proiecte</a>
         </nav>
 
@@ -174,6 +176,8 @@ function App() {
           </div>
         </div>
       </section>
+
+      <PublicDiscovery onJoin={() => openAuth('register')} />
 
       <section className="features" id="comunitate">
         <div className="section-heading">
