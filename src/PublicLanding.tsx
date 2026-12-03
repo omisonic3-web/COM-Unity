@@ -34,7 +34,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
       </div>
     </header>
 
-    <main id="acasa">
+    <div className="nh-main" id="acasa">
       <section className="nh-hero">
         <div className="nh-hero-copy">
           <span className="nh-eyebrow"><Sparkles size={15}/> Comunitate • Unitate • Sprijin</span>
@@ -95,7 +95,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
         <div><span className="nh-kicker">Împreună putem mai mult</span><h2>Impactul începe cu un gest.</h2><p>O oră oferită, un drum făcut, o conversație sau o mână întinsă pot schimba ziua cuiva. Alătură-te comunității și contribuie în felul tău.</p></div>
         <button className="nh-join nh-join-large" onClick={onRegister}>Fă parte din schimbare <ArrowRight size={18}/></button>
       </section>
-    </main>
+    </div>
 
     <footer className="nh-footer" id="contact">
       <div><a className="nh-brand" href="#acasa"><span className="nh-brand-mark"><HeartHandshake size={22}/></span><span>COM-<strong>Unity</strong></span></a><p>O comunitate construită pe solidaritate, colaborare și încredere.</p></div>
