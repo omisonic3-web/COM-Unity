@@ -164,3 +164,17 @@
 .nh-theme-select option { color:#202b43; background:#fff; }
 .new-home-dark .nh-theme-control { background:var(--nh-surface); border-color:var(--nh-border); }
 .nh-theme-control:hover { border-color:var(--nh-accent); }
+
+/* Ensure the main community CTA always uses the currently selected theme accent. */
+.new-home .nh-join,
+.new-home .nh-join:visited {
+  color:#fff !important;
+  background-color:var(--nh-accent) !important;
+  border-color:var(--nh-accent) !important;
+}
+.new-home .nh-join:hover,
+.new-home .nh-join:focus-visible {
+  color:#fff !important;
+  background-color:var(--nh-accent-dark) !important;
+  border-color:var(--nh-accent-dark) !important;
+}
