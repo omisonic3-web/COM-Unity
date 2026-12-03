@@ -45,6 +45,7 @@ function PublicDiscovery({ onJoin }: { onJoin: () => void }) {
         <div className="discovery-column-title"><group.icon size={21}/><div><h3>{group.title}</h3><p>{group.description}</p></div></div>
         {group.items.length ? <div className="discovery-list">{group.items.map((item, index) => <div className="discovery-item" key={group.key + index}>
           <strong>{item.title}</strong>
+          <button className="discovery-item-action" onClick={onJoin}>Creează cont pentru a te implica <ArrowRight size={13}/></button>
           <div className="discovery-meta">
             {item.category && <span>{item.category}</span>}
             {item.location && <span><MapPin size={12}/>{item.location}</span>}
