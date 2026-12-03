@@ -1,10 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Dashboard from './Dashboard';
 import PublicLanding from './PublicLanding';
-import {
-  Globe2, HeartHandshake, Users, ShieldCheck, ArrowRight, HandHeart,
-  MessageCircle, FolderKanban, X, LoaderCircle
-} from 'lucide-react';
+import { Globe2, X, LoaderCircle } from 'lucide-react';
 
 type User = {
   id: string;
