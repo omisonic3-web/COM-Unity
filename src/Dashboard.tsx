@@ -27,6 +27,9 @@ type Props = {
   onLogout: () => void;
   loading: boolean;
   onProfileUpdated: (displayName: string) => void;
+  theme: InterfaceTheme;
+  onThemeChange: (theme: InterfaceTheme) => void;
+  onGoHome: () => void;
 };
 
 type Section = 'overview' | 'requests' | 'offers' | 'projects' | 'leaderboard' | 'messages' | 'profile' | 'links' | 'about' | 'reports' | 'admin';
@@ -139,12 +142,8 @@ type ActivityNotification = {
   entity_type: string | null; entity_id: string | null; read_at: string | null; created_at: string;
 };
 
-function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
+function Dashboard({ user, onLogout, loading, onProfileUpdated, theme, onThemeChange, onGoHome }: Props) {
   const [activeSection, setActiveSection] = useState<Section>('overview');
-  const [theme, setTheme] = useState<InterfaceTheme>(() => {
-    const saved = localStorage.getItem('com-unity-theme');
-    return interfaceThemes.some(item => item.id === saved) ? saved as InterfaceTheme : 'ocean';
-  });
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState(user.displayName);
   const [avatarId, setAvatarId] = useState('person-1');
@@ -314,7 +313,6 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
     }
   }
 
-  useEffect(() => { localStorage.setItem('com-unity-theme', theme); }, [theme]);
 
   useEffect(() => {
     let active = true;
@@ -349,7 +347,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   return (
     <div className="dashboard-layout" data-theme={theme}>
       <aside className="dashboard-sidebar">
-        <a className="brand dashboard-brand" href="/" aria-label="COM-Unity">
+        <a className="brand dashboard-brand" href="/" aria-label="COM-Unity - Pagina publică" onClick={event => { event.preventDefault(); onGoHome(); }}>
           <span className="brand-icon"><Globe2 /></span>
           <span>COM-<strong>Unity</strong></span>
         </a>
@@ -576,7 +574,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
                 <div className="profile-theme-heading"><span className="profile-theme-icon"><Palette size={18}/></span><div><strong>Temă interfață</strong><p>Alege aspectul platformei. Preferința se păstrează pe acest dispozitiv.</p></div></div>
                 <div className="profile-theme-grid">
               {interfaceThemes.map(option => (
-                <button key={option.id} type="button" className={`profile-theme-option ${theme === option.id ? 'selected' : ''}`} onClick={() => setTheme(option.id)} aria-pressed={theme === option.id}>
+                <button key={option.id} type="button" className={`profile-theme-option ${theme === option.id ? 'selected' : ''}`} onClick={() => onThemeChange(option.id)} aria-pressed={theme === option.id}>
                   <span className={`theme-preview theme-preview-${option.id}`}><i/><i/><i/></span>
                   <span className="profile-theme-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
                   {theme === option.id && <span className="theme-selected-mark">Activă</span>}
