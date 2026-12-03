@@ -11,9 +11,17 @@ type User = {
 };
 
 type AuthMode = 'login' | 'register' | 'forgot';
+type InterfaceTheme = 'ocean' | 'emerald' | 'violet' | 'rose' | 'amber' | 'light';
+const interfaceThemes: InterfaceTheme[] = ['ocean', 'emerald', 'violet', 'rose', 'amber', 'light'];
 
 function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+  const [theme, setTheme] = useState<InterfaceTheme>(() => {
+    const saved = localStorage.getItem('com-unity-theme');
+    return interfaceThemes.includes(saved as InterfaceTheme) ? saved as InterfaceTheme : 'ocean';
+  });
+
+  useEffect(() => { localStorage.setItem('com-unity-theme', theme); }, [theme]);
   const [user, setUser] = useState<User | null>(null);
   const [showPublicHome, setShowPublicHome] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -83,13 +91,7 @@ function App() {
   }
 
   return (
-    <main className="app-shell" onClick={event => {
-      const logoLink = (event.target as HTMLElement).closest('.dashboard-brand');
-      if (logoLink && user) {
-        event.preventDefault();
-        setShowPublicHome(true);
-      }
-    }}>
+    <main className="app-shell" data-theme={theme}>
       {(notice || error) && !user && (
         <div className={`global-message ${error ? 'message-error' : 'message-success'}`} role="status">
           <span>{error || notice}</span>
@@ -98,12 +100,14 @@ function App() {
       )}
 
       {user && !showPublicHome ? (
-        <Dashboard user={user} onLogout={handleLogout} loading={loading} onProfileUpdated={displayName => setUser(current => current ? { ...current, displayName } : current)} />
+        <Dashboard user={user} onLogout={handleLogout} loading={loading} theme={theme} onThemeChange={setTheme} onGoHome={() => setShowPublicHome(true)} onProfileUpdated={displayName => setUser(current => current ? { ...current, displayName } : current)} />
       ) : (
         <PublicLanding
           onLogin={() => openAuth('login')}
           onRegister={() => openAuth('register')}
           isAuthenticated={Boolean(user)}
+          theme={theme}
+          onThemeChange={setTheme}
           onDashboard={() => setShowPublicHome(false)}
         />
       )}
