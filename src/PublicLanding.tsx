@@ -3,13 +3,14 @@ import { ArrowRight, HeartHandshake, HandHeart, ShieldCheck, Users, BookOpen, Ut
 import PublicDiscovery from './PublicDiscovery';
 import './public-home.css';
 
-type Props = { onLogin: () => void; onRegister: () => void };
+type Props = { onLogin: () => void; onRegister: () => void; isAuthenticated?: boolean; onDashboard?: () => void };
 
-function PublicLanding({ onLogin, onRegister }: Props) {
+function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboard }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(false);
 
   function closeMenu() { setMenuOpen(false); }
+  function primaryAction() { if (isAuthenticated) onDashboard?.(); else onRegister(); }
 
   return <div className={`new-home ${dark ? 'new-home-dark' : ''}`}>
     <header className="nh-header">
@@ -29,8 +30,14 @@ function PublicLanding({ onLogin, onRegister }: Props) {
       </nav>
       <div className="nh-actions">
         <button className="nh-theme" onClick={() => setDark(v => !v)} aria-label="Schimbă tema">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button>
-        <button className="nh-login" onClick={onLogin}>Autentificare</button>
-        <button className="nh-join" onClick={onRegister}>Creează cont <ArrowRight size={16}/></button>
+        {isAuthenticated ? (
+          <button className="nh-login" onClick={onDashboard}>Panoul meu</button>
+        ) : (
+          <>
+            <button className="nh-login" onClick={onLogin}>Autentificare</button>
+            <button className="nh-join" onClick={onRegister}>Creează cont <ArrowRight size={16}/></button>
+          </>
+        )}
       </div>
     </header>
 
@@ -41,7 +48,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
           <h1>Împreună construim o comunitate în care <em>nimeni nu rămâne singur la greu.</em></h1>
           <p>COM-Unity aduce împreună oameni care au nevoie de sprijin și oameni care pot oferi ajutor. Cu respect, demnitate și solidaritate, transformăm gesturile mici în schimbări reale.</p>
           <div className="nh-hero-actions">
-            <button className="nh-join nh-join-large" onClick={onRegister}>Vreau să mă implic <ArrowRight size={18}/></button>
+            <button className="nh-join nh-join-large" onClick={primaryAction}>{isAuthenticated ? 'Panoul meu' : 'Vreau să mă implic'} <ArrowRight size={18}/></button>
             <a className="nh-outline" href="#descopera">Descoperă comunitatea</a>
           </div>
           <div className="nh-trust"><ShieldCheck size={18}/> Anunțurile și inițiativele sunt moderate pentru siguranța comunității.</div>
@@ -74,7 +81,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
       </section>
 
       <div className="nh-discovery-wrap">
-        <PublicDiscovery onJoin={onRegister}/>
+        <PublicDiscovery onJoin={primaryAction}/>
       </div>
 
       <section className="nh-initiatives" id="initiative">
@@ -93,7 +100,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
 
       <section className="nh-impact" id="impact">
         <div><span className="nh-kicker">Împreună putem mai mult</span><h2>Impactul începe cu un gest.</h2><p>O oră oferită, un drum făcut, o conversație sau o mână întinsă pot schimba ziua cuiva. Alătură-te comunității și contribuie în felul tău.</p></div>
-        <button className="nh-join nh-join-large" onClick={onRegister}>Fă parte din schimbare <ArrowRight size={18}/></button>
+        <button className="nh-join nh-join-large" onClick={primaryAction}>{isAuthenticated ? 'Revino în cont' : 'Fă parte din schimbare'} <ArrowRight size={18}/></button>
       </section>
     </div>
 
