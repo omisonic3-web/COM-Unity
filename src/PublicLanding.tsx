@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { ArrowRight, HeartHandshake, HandHeart, ShieldCheck, Users, BookOpen, Utensils, HeartPulse, Home, Sun, Moon, Menu, X, Sparkles } from 'lucide-react';
+import { ArrowRight, HeartHandshake, HandHeart, ShieldCheck, Users, BookOpen, Utensils, HeartPulse, Home, Menu, X, Sparkles } from 'lucide-react';
 import PublicDiscovery from './PublicDiscovery';
 import './public-home.css';
 
-type Props = { onLogin: () => void; onRegister: () => void; isAuthenticated?: boolean; onDashboard?: () => void };
+type InterfaceTheme = 'ocean' | 'emerald' | 'violet' | 'rose' | 'amber' | 'light';
+type Props = { onLogin: () => void; onRegister: () => void; isAuthenticated?: boolean; onDashboard?: () => void; theme: InterfaceTheme; onThemeChange: (theme: InterfaceTheme) => void };
 
-function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboard }: Props) {
+function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboard, theme, onThemeChange }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dark, setDark] = useState(false);
 
   function closeMenu() { setMenuOpen(false); }
   function primaryAction() { if (isAuthenticated) onDashboard?.(); else onRegister(); }
 
-  return <div className={`new-home ${dark ? 'new-home-dark' : ''}`}>
+  return <div className="new-home" data-theme={theme}>
     <header className="nh-header">
       <a className="nh-brand" href="#acasa" aria-label="COM-Unity - Acasă">
         <span className="nh-brand-mark"><HeartHandshake size={23}/></span>
@@ -29,7 +29,7 @@ function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboa
         <a href="#contact" onClick={closeMenu}>Contact</a>
       </nav>
       <div className="nh-actions">
-        <button className="nh-theme" onClick={() => setDark(v => !v)} aria-label="Schimbă tema">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button>
+        <label className="nh-theme-control"><span className="sr-only">Tema platformei</span><select className="nh-theme-select" value={theme} onChange={event => onThemeChange(event.target.value as InterfaceTheme)} aria-label="Alege tema platformei"><option value="ocean">Ocean</option><option value="emerald">Emerald</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="amber">Amber</option><option value="light">Light</option></select></label>
         {isAuthenticated ? (
           <button className="nh-login" onClick={onDashboard}>Panoul meu</button>
         ) : (
@@ -80,7 +80,7 @@ function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboa
         </div>
       </section>
 
-      <div className="nh-discovery-wrap">
+      <div className="nh-discovery-wrap" id="descopera">
         <PublicDiscovery onJoin={primaryAction}/>
       </div>
 
