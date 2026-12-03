@@ -12,7 +12,7 @@ function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboa
   function closeMenu() { setMenuOpen(false); }
   function primaryAction() { if (isAuthenticated) onDashboard?.(); else onRegister(); }
 
-  return <div className="new-home" data-theme={theme}>
+  return <div className={`new-home ${theme === "light" ? "" : "new-home-dark"}`} data-theme={theme}>
     <header className="nh-header">
       <a className="nh-brand" href="#acasa" aria-label="COM-Unity - Acasă">
         <span className="nh-brand-mark"><HeartHandshake size={23}/></span>
