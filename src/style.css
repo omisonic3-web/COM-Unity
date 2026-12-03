@@ -2271,3 +2271,21 @@ footer .brand {
 
 .discovery-item-action { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; padding: 0; border: 0; background: transparent; color: #67d8ee; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; text-align: left; }
 .discovery-item-action:hover, .discovery-link:hover { color: #b6f2ff; }
+
+/* Global theme bridge for the public page and authentication dialog. */
+body:has(.app-shell[data-theme="light"]) { background:#eef2fb; }
+.app-shell[data-theme="light"] .auth-modal {
+  color:#202b43;
+  background:linear-gradient(145deg,#ffffff,#f1f4fb);
+  border-color:#dce3f0;
+}
+.app-shell[data-theme="light"] .auth-modal h2,
+.app-shell[data-theme="light"] .auth-modal form > label { color:#202b43; }
+.app-shell[data-theme="light"] .auth-subtitle,
+.app-shell[data-theme="light"] .auth-switch { color:#52617a; }
+.app-shell[data-theme="light"] .auth-modal input {
+  color:#202b43; background:#f7f9fd; border-color:#cbd5e5;
+}
+.app-shell[data-theme="light"] .auth-modal input::placeholder { color:#8793a7; }
+.app-shell[data-theme="light"] .modal-close { color:#52617a; border-color:#dce3f0; }
+.app-shell[data-theme="light"] .auth-legal { color:#68748b; }
