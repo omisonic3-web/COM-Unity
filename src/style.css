@@ -2268,3 +2268,6 @@ footer .brand {
 .discovery-privacy { margin: 28px auto 0; max-width: 760px; color: #74849c; text-align: center; font-size: 11px; line-height: 1.7; }
 @media (max-width: 900px) { .discovery-grid { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .public-discovery { padding: 60px 0; } .discovery-column { padding: 19px; } .discovery-actions { flex-direction: column; } }
+
+.discovery-item-action { display: inline-flex; align-items: center; gap: 5px; margin-top: 11px; padding: 0; border: 0; background: transparent; color: #67d8ee; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; text-align: left; }
+.discovery-item-action:hover, .discovery-link:hover { color: #b6f2ff; }
