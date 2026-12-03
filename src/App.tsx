@@ -144,8 +144,8 @@ function App() {
             <button className="button button-primary button-large" onClick={() => openAuth('register')}>
               Alătură-te comunității <ArrowRight size={18} />
             </button>
-            <a className="button button-outline button-large" href="#comunitate">
-              Descoperă platforma
+            <a className="button button-outline button-large" href="#descopera">
+              Descoperă comunitatea
             </a>
           </div>
 
