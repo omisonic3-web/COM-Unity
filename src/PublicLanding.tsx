@@ -55,12 +55,14 @@ function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboa
         </div>
         <div className="nh-hero-art" aria-hidden="true">
           <div className="nh-art-orbit nh-orbit-one"></div><div className="nh-art-orbit nh-orbit-two"></div>
-          <div className="nh-art-card">
-            <div className="nh-art-icon"><HandHeart size={43}/></div>
-            <span className="nh-art-label">Binele se construiește împreună</span>
-            <strong>Fiecare gest contează.</strong>
-            <p>O comunitate mai apropiată începe cu un om care alege să ajute.</p>
-            <div className="nh-art-foot"><span><span className="nh-dot"></span> Solidaritate în acțiune</span><HeartHandshake size={18}/></div>
+          <div className="nh-art-card nh-photo-card">
+            <img className="nh-hero-photo" src="https://images.unsplash.com/photo-1764006145420-df3006edf060?auto=format&fit=crop&w=1200&q=82" alt="" />
+            <div className="nh-photo-overlay">
+              <span className="nh-art-label">Binele se construiește împreună</span>
+              <strong>Fiecare gest contează.</strong>
+              <p>O comunitate mai apropiată începe cu un om care alege să ajute.</p>
+              <div className="nh-art-foot"><span><span className="nh-dot"></span> Solidaritate în acțiune</span><HeartHandshake size={18}/></div>
+            </div>
           </div>
           <div className="nh-float nh-float-top"><Users size={18}/> Oameni conectați</div>
           <div className="nh-float nh-float-bottom"><HeartPulse size={18}/> Sprijin real</div>
@@ -91,10 +93,10 @@ function PublicLanding({ onLogin, onRegister, isAuthenticated = false, onDashboa
           <p>De la educație și hrană până la sănătate și sprijin pentru locuire, inițiativele locale cresc atunci când oamenii se implică.</p>
         </div>
         <div className="nh-cause-grid">
-          <article><span><BookOpen/></span><h3>Educație</h3><p>Sprijin pentru copii, tineri și învățare pe tot parcursul vieții.</p></article>
-          <article><span><Utensils/></span><h3>Hrană și nevoi de bază</h3><p>Ajutor concret pentru cei care trec prin perioade dificile.</p></article>
-          <article><span><HeartPulse/></span><h3>Sănătate și grijă</h3><p>Însoțire, sprijin și atenție pentru persoanele vulnerabile.</p></article>
-          <article><span><Home/></span><h3>Locuire și incluziune</h3><p>O comunitate în care fiecare om merită respect și șansa de a aparține.</p></article>
+          <article className="nh-cause-card"><img className="nh-cause-image" src="https://images.unsplash.com/photo-1758685733907-42e9651721f5?auto=format&fit=crop&w=900&q=80" alt="Un adult îl ajută pe un elev să învețe" loading="lazy" decoding="async"/><div className="nh-cause-content"><span><BookOpen/></span><h3>Educație</h3><p>Sprijin pentru copii, tineri și învățare pe tot parcursul vieții.</p></div></article>
+          <article className="nh-cause-card"><img className="nh-cause-image" src="https://images.unsplash.com/photo-1593113616828-6f22bca04804?auto=format&fit=crop&w=900&q=80" alt="Voluntari pregătesc pachete cu alimente" loading="lazy" decoding="async"/><div className="nh-cause-content"><span><Utensils/></span><h3>Hrană și nevoi de bază</h3><p>Ajutor concret pentru cei care trec prin perioade dificile.</p></div></article>
+          <article className="nh-cause-card"><img className="nh-cause-image" src="https://images.unsplash.com/photo-1760992003987-efc5259bcfbf?auto=format&fit=crop&w=900&q=80" alt="Voluntari oferă sprijin într-o comunitate" loading="lazy" decoding="async"/><div className="nh-cause-content"><span><HeartPulse/></span><h3>Sănătate și grijă</h3><p>Însoțire, sprijin și atenție pentru persoanele vulnerabile.</p></div></article>
+          <article className="nh-cause-card"><img className="nh-cause-image" src="https://images.unsplash.com/photo-1758599668186-c47df67d025d?auto=format&fit=crop&w=900&q=80" alt="Voluntari lucrează împreună pentru un spațiu comunitar mai curat" loading="lazy" decoding="async"/><div className="nh-cause-content"><span><Home/></span><h3>Locuire și incluziune</h3><p>O comunitate în care fiecare om merită respect și șansa de a aparține.</p></div></article>
         </div>
       </section>
 
