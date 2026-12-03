@@ -48,7 +48,7 @@ function PublicDiscovery({ onJoin }: { onJoin: () => void }) {
           <button className="discovery-item-action" onClick={onJoin}>Creează cont pentru a te implica <ArrowRight size={13}/></button>
           <div className="discovery-meta">
             {item.category && <span>{item.category}</span>}
-            
+            <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString("ro-RO")}</time>
           </div>
         </div>)}</div> : <p className="discovery-empty">Momentan nu sunt elemente publice în această secțiune.</p>}
         <button className="discovery-link" onClick={onJoin}>Implică-te în comunitate <ArrowRight size={15}/></button>
