@@ -89,3 +89,7 @@
 .new-home-dark .discovery-item { background:var(--nh-bg); }
 .new-home-dark .discovery-column-title h3,.new-home-dark .discovery-item strong { color:var(--nh-text); }
 .new-home-dark .discovery-heading h2 { color:var(--nh-text); }
+
+.new-home .discovery-heading .eyebrow { color:var(--nh-accent); }
+.new-home .discovery-heading .eyebrow svg { color:var(--nh-accent); }
+.new-home-dark .discovery-heading .eyebrow { color:var(--nh-accent); }
