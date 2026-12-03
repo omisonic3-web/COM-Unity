@@ -149,3 +149,18 @@
 .new-home-dark .nh-nav-open { background:var(--nh-surface); border-color:var(--nh-border); }
 .new-home-dark .nh-hero h1 em { color:var(--nh-accent); }
 .new-home-dark .nh-brand strong { color:var(--nh-accent); }
+
+.nh-theme-control {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:42px; padding:0 12px; color:var(--nh-text);
+  background:var(--nh-surface); border:1px solid var(--nh-border);
+  border-radius:999px;
+}
+.nh-theme-select {
+  max-width:100px; border:0; outline:0; color:inherit;
+  background:transparent; font:inherit; font-size:12px;
+  font-weight:700; cursor:pointer;
+}
+.nh-theme-select option { color:#202b43; background:#fff; }
+.new-home-dark .nh-theme-control { background:var(--nh-surface); border-color:var(--nh-border); }
+.nh-theme-control:hover { border-color:var(--nh-accent); }
