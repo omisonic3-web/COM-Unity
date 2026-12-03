@@ -19,7 +19,7 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [, setCheckingSession] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
