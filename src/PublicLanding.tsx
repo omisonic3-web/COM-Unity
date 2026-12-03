@@ -73,7 +73,7 @@ function PublicLanding({ onLogin, onRegister }: Props) {
         </div>
       </section>
 
-      <div id="descopera" className="nh-discovery-wrap">
+      <div className="nh-discovery-wrap">
         <PublicDiscovery onJoin={onRegister}/>
       </div>
 
