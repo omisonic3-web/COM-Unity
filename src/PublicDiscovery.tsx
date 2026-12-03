@@ -13,6 +13,10 @@ function PublicDiscovery({ onJoin }: { onJoin: () => void }) {
     setLoading(true); setError("");
     try {
       const response = await fetch("/api/discover", { cache: "no-store" });
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error("API-ul comunității nu este pornit în serverul local Vite. Interfața se afișează, dar datele publice pot fi testate doar într-un mediu Cloudflare Pages cu funcțiile API active.");
+      }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca activitatea publică.");
       setFeed({ requests: data.requests || [], offers: data.offers || [], projects: data.projects || [] });
