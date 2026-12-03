@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, HandHeart, HeartHandshake, FolderKanban, MapPin, RefreshCw, Compass } from "lucide-react";
+import { ArrowRight, HandHeart, HeartHandshake, FolderKanban, RefreshCw, Compass } from "lucide-react";
 
-type Entry = { title: string; category?: string; location?: string | null; created_at: string };
+type Entry = { label: string; category?: string; created_at: string };
 type Feed = { requests: Entry[]; offers: Entry[]; projects: Entry[] };
 
 function PublicDiscovery({ onJoin }: { onJoin: () => void }) {
@@ -44,11 +44,11 @@ function PublicDiscovery({ onJoin }: { onJoin: () => void }) {
       {groups.map(group => <article className="discovery-column" key={group.key}>
         <div className="discovery-column-title"><group.icon size={21}/><div><h3>{group.title}</h3><p>{group.description}</p></div></div>
         {group.items.length ? <div className="discovery-list">{group.items.map((item, index) => <div className="discovery-item" key={group.key + index}>
-          <strong>{item.title}</strong>
+          <strong>{item.label}</strong>
           <button className="discovery-item-action" onClick={onJoin}>Creează cont pentru a te implica <ArrowRight size={13}/></button>
           <div className="discovery-meta">
             {item.category && <span>{item.category}</span>}
-            {item.location && <span><MapPin size={12}/>{item.location}</span>}
+            
           </div>
         </div>)}</div> : <p className="discovery-empty">Momentan nu sunt elemente publice în această secțiune.</p>}
         <button className="discovery-link" onClick={onJoin}>Implică-te în comunitate <ArrowRight size={15}/></button>
