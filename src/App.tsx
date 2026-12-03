@@ -15,6 +15,7 @@ type AuthMode = 'login' | 'register' | 'forgot';
 function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [showPublicHome, setShowPublicHome] = useState(false);
   const [loading, setLoading] = useState(false);
   const [, setCheckingSession] = useState(true);
   const [notice, setNotice] = useState('');
@@ -82,7 +83,13 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" onClick={event => {
+      const logoLink = (event.target as HTMLElement).closest('.dashboard-brand');
+      if (logoLink && user) {
+        event.preventDefault();
+        setShowPublicHome(true);
+      }
+    }}>
       {(notice || error) && !user && (
         <div className={`global-message ${error ? 'message-error' : 'message-success'}`} role="status">
           <span>{error || notice}</span>
@@ -90,10 +97,15 @@ function App() {
         </div>
       )}
 
-      {user ? (
+      {user && !showPublicHome ? (
         <Dashboard user={user} onLogout={handleLogout} loading={loading} onProfileUpdated={displayName => setUser(current => current ? { ...current, displayName } : current)} />
       ) : (
-        <PublicLanding onLogin={() => openAuth('login')} onRegister={() => openAuth('register')} />
+        <PublicLanding
+          onLogin={() => openAuth('login')}
+          onRegister={() => openAuth('register')}
+          isAuthenticated={Boolean(user)}
+          onDashboard={() => setShowPublicHome(false)}
+        />
       )}
 
       {authMode && (
