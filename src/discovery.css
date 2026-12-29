@@ -30,3 +30,20 @@
 .discovery-manager button { flex-shrink:0; }
 @media (max-width:600px) { .discovery { padding-block:30px; } .discovery-content { padding:18px; } .discovery-art { height:100px; } }
 @media (prefers-reduced-motion:reduce) { .discovery-card { transition:none; } .discovery-card:hover { transform:none; } }
+
+
+/* Discovery states: clear loading, empty and failure feedback */
+.discovery-state {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:9px; min-height:170px; margin-top:22px; padding:28px 22px;
+  border:1px dashed var(--line-strong,#d4c8b6); border-radius:22px;
+  background:rgba(255,255,255,.62); text-align:center;
+}
+.discovery-state strong { color:var(--ink,#172126); font-family:var(--serif,Georgia,serif); font-size:20px; }
+.discovery-state span:not(.discovery-loader) { max-width:480px; color:var(--ink-soft,#4e5d64); font-size:13px; line-height:1.65; }
+.discovery-state-error { border-color:#e7c2b8; background:#fff8f5; }
+.discovery-state-error strong { color:#963c26; }
+.discovery-loader { width:27px; height:27px; border:3px solid #dce8e1; border-top-color:var(--sage,#245c4e); border-radius:50%; animation:discovery-spin .8s linear infinite; }
+@keyframes discovery-spin { to { transform:rotate(360deg); } }
+.discovery-manager-state { padding:14px 16px; border:1px dashed var(--c-line,#e4dcd0); border-radius:14px; color:var(--c-muted,#52665e); background:rgba(255,255,255,.45); font-size:13px; line-height:1.6; }
+@media(prefers-reduced-motion:reduce) { .discovery-loader { animation:none; border-top-color:var(--sage,#245c4e); } }
