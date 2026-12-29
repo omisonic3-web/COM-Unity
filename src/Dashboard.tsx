@@ -1,3 +1,4 @@
+import "./community-theme.css";
 import { DiscoveryManager } from "./Discovery";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -60,9 +61,10 @@ const sectionCopy: Record<Section, { title: string; description: string }> = {
   admin: { title: 'Panou de administrare', description: 'Administrarea centralizată a platformei COM-Unity.' }
 };
 
-type InterfaceTheme = 'ocean' | 'emerald' | 'violet' | 'rose' | 'amber' | 'light';
+type InterfaceTheme = 'community' | 'ocean' | 'emerald' | 'violet' | 'rose' | 'amber' | 'light';
 
 const interfaceThemes: { id: InterfaceTheme; label: string; description: string }[] = [
+  { id: 'community', label: 'COM-Unity', description: 'Verde, crem și teracotă' },
   { id: 'ocean', label: 'Ocean', description: 'Albastru și cyan' },
   { id: 'emerald', label: 'Emerald', description: 'Verde și turcoaz' },
   { id: 'violet', label: 'Violet', description: 'Mov și lavandă' },
@@ -144,7 +146,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   const [activeSection, setActiveSection] = useState<Section>('overview');
   const [theme, setTheme] = useState<InterfaceTheme>(() => {
     const saved = localStorage.getItem('com-unity-theme');
-    return interfaceThemes.some(item => item.id === saved) ? saved as InterfaceTheme : 'ocean';
+    return interfaceThemes.some(item => item.id === saved) ? saved as InterfaceTheme : 'community';
   });
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState(user.displayName);
