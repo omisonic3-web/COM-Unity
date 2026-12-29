@@ -102,16 +102,21 @@ function HelpRequests({ userId }: { userId: string }) {
 
   async function deleteRequest(item: HelpRequest) {
     if (busyItems.current.has(item.id)) return;
+    if (!window.confirm("Sigur vrei să ștergi definitiv această cerere?")) return;
     busyItems.current.add(item.id);
     setBusyItem(item.id);
-    try {
-    if (!window.confirm("Sigur vrei să ștergi definitiv această cerere?")) return;
     try {
       const response = await fetch(`/api/requests/${encodeURIComponent(item.id)}`, { method: "DELETE", credentials: "same-origin" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Ștergerea a eșuat.");
-      setSuccess("Cererea a fost ștearsă."); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare."); }
+      setSuccess("Cererea a fost ștearsă.");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Eroare.");
+    } finally {
+      busyItems.current.delete(item.id);
+      setBusyItem(current => current === item.id ? null : current);
+    }
   }
 
   useEffect(() => {
