@@ -330,3 +330,43 @@
 @media(prefers-reduced-motion:reduce) {
   .dashboard-layout .community-toast { animation:none; }
 }
+
+
+/* Member dashboard: real contribution summary */
+.personal-activity-stats {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:18px 0 20px;
+}
+.personal-activity-stats button {
+  display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;
+  padding:14px; border:1px solid var(--community-border,rgba(52,76,57,.14));
+  border-radius:14px; background:var(--community-surface-soft,rgba(239,242,229,.7));
+  color:inherit; text-align:left; cursor:pointer; transition:transform .18s ease,border-color .18s ease;
+}
+.personal-activity-stats button:hover { transform:translateY(-2px); border-color:var(--community-accent,#bd6949); }
+.personal-activity-stats button:focus-visible,
+.personal-activity-recent button:focus-visible {
+  outline:3px solid var(--community-accent,#bd6949); outline-offset:3px;
+}
+.personal-activity-stats strong { font-size:clamp(22px,3vw,30px); line-height:1; font-weight:750; letter-spacing:-.04em; }
+.personal-activity-stats span { color:var(--community-muted,#667267); font-size:11px; line-height:1.35; }
+.personal-activity-recent { display:grid; gap:7px; }
+.personal-activity-recent h3 { margin:0 0 4px; font-size:13px; font-weight:700; }
+.personal-activity-recent button {
+  display:flex; align-items:center; gap:11px; width:100%; min-width:0; padding:10px 8px;
+  border:0; border-top:1px solid var(--community-border,rgba(52,76,57,.12));
+  background:transparent; color:inherit; text-align:left; cursor:pointer;
+}
+.personal-activity-recent button > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+.personal-activity-recent button strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.personal-activity-recent button small { color:var(--community-muted,#667267); font-size:11px; }
+.personal-activity-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:#bd6949; }
+.personal-activity-dot.offer { background:#56876c; }
+.personal-activity-dot.project { background:#6686a5; }
+.personal-activity-empty { padding:18px 8px 8px; }
+@media(max-width:720px) {
+  .personal-activity-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .personal-activity-stats button { padding:12px; }
+}
+@media(max-width:380px) {
+  .personal-activity-stats span { font-size:10px; }
+}
