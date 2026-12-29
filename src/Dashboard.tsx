@@ -329,11 +329,13 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   }, []);
 
   async function saveAvatar(nextAvatarId: string) {
-    setAvatarId(nextAvatarId); setAvatarSaving(true); setProfileError(''); setProfileSuccess('');
+    if (avatarSaving || nextAvatarId === avatarId) return;
+    setAvatarSaving(true); setProfileError(''); setProfileSuccess('');
     try {
       const response = await fetch('/api/profile', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatarId: nextAvatarId }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Avatarul nu a putut fi salvat.');
+      setAvatarId(data.user?.avatarId || nextAvatarId);
       setProfileSuccess('Avatarul a fost actualizat.');
       setAvatarPickerOpen(false);
     } catch (error) { setProfileError(error instanceof Error ? error.message : 'A apărut o eroare.'); }
