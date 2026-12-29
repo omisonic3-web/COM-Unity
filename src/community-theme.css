@@ -60,3 +60,62 @@
 .dashboard-layout[data-theme="community"] a:focus-visible,
 .dashboard-layout[data-theme="community"] input:focus-visible { outline:3px solid var(--c-clay); outline-offset:3px; }
 .theme-preview-community { background:linear-gradient(135deg,#fbf8f3 33%,#245c4e 33% 66%,#b64e2b 66%); }
+
+/* Shared surfaces across dashboard modules and profile */
+.dashboard-layout[data-theme="community"] .dashboard-panel,
+.dashboard-layout[data-theme="community"] .dashboard-action-card,
+.dashboard-layout[data-theme="community"] .dashboard-empty,
+.dashboard-layout[data-theme="community"] .profile-summary,
+.dashboard-layout[data-theme="community"] .profile-reputation,
+.dashboard-layout[data-theme="community"] .profile-badges,
+.dashboard-layout[data-theme="community"] .profile-theme-settings,
+.dashboard-layout[data-theme="community"] .profile-avatar-menu,
+.dashboard-layout[data-theme="community"] .profile-avatar-picker,
+.dashboard-layout[data-theme="community"] .request-form,
+.dashboard-layout[data-theme="community"] .account-deletion-zone {
+  background:var(--c-surface); border:1px solid var(--c-line);
+  color:var(--c-ink); border-radius:20px; box-shadow:var(--c-shadow);
+}
+.dashboard-layout[data-theme="community"] .dashboard-action-card { text-align:left; }
+.dashboard-layout[data-theme="community"] .dashboard-action-card:hover { border-color:var(--c-green); }
+.dashboard-layout[data-theme="community"] .action-icon,
+.dashboard-layout[data-theme="community"] .empty-icon,
+.dashboard-layout[data-theme="community"] .profile-theme-icon,
+.dashboard-layout[data-theme="community"] .welcome-orb { background:var(--c-soft); color:var(--c-green); border-color:var(--c-line); }
+.dashboard-layout[data-theme="community"] .action-cyan .action-icon { background:#f9ebe4; color:#a94724; }
+.dashboard-layout[data-theme="community"] .action-blue .action-icon { background:#fbf1de; color:#885b17; }
+.dashboard-layout[data-theme="community"] .action-card-copy strong,
+.dashboard-layout[data-theme="community"] .profile-summary strong,
+.dashboard-layout[data-theme="community"] .profile-badge-card strong,
+.dashboard-layout[data-theme="community"] .profile-theme-option-copy strong,
+.dashboard-layout[data-theme="community"] .profile-avatar-menu-copy strong,
+.dashboard-layout[data-theme="community"] .panel-heading h2 { color:var(--c-ink); }
+.dashboard-layout[data-theme="community"] .action-card-copy small,
+.dashboard-layout[data-theme="community"] .profile-summary span,
+.dashboard-layout[data-theme="community"] .profile-badge-card small,
+.dashboard-layout[data-theme="community"] .profile-theme-option-copy small,
+.dashboard-layout[data-theme="community"] .profile-avatar-menu-copy small,
+.dashboard-layout[data-theme="community"] .dashboard-empty,
+.dashboard-layout[data-theme="community"] .dashboard-section-heading p { color:var(--c-muted); }
+.dashboard-layout[data-theme="community"] .dashboard-main .text-link,
+.dashboard-layout[data-theme="community"] .panel-heading svg { color:var(--c-green); }
+.dashboard-layout[data-theme="community"] .dashboard-welcome h1,
+.dashboard-layout[data-theme="community"] .dashboard-section-heading h2 { font-family:Georgia,serif; letter-spacing:-.035em; }
+.dashboard-layout[data-theme="community"] .dashboard-welcome h1 span { color:var(--c-clay); }
+.dashboard-layout[data-theme="community"] .profile-detail-row,
+.dashboard-layout[data-theme="community"] .profile-badge-card,
+.dashboard-layout[data-theme="community"] .profile-theme-option { border-color:var(--c-line); }
+.dashboard-layout[data-theme="community"] .profile-avatar-option,
+.dashboard-layout[data-theme="community"] .profile-avatar-menu-trigger {
+  background:var(--c-surface); color:var(--c-ink); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .profile-avatar-option.selected { background:var(--c-soft); border-color:var(--c-green); }
+.dashboard-layout[data-theme="community"] .profile-badge-status,
+.dashboard-layout[data-theme="community"] .theme-selected-mark { background:var(--c-soft); color:var(--c-green); }
+.dashboard-layout[data-theme="community"] .dashboard-main .button-primary:hover { background:var(--c-deep); }
+.dashboard-layout[data-theme="community"] .dashboard-main .button-outline:hover { background:var(--c-soft); }
+.dashboard-layout[data-theme="community"] .discovery-manager { margin-block:24px; }
+.dashboard-layout[data-theme="community"] .discovery-manager > div { border-color:var(--c-line); }
+@media (prefers-reduced-motion:reduce) {
+  .dashboard-layout[data-theme="community"] .dashboard-action-card { transition:none; }
+}
