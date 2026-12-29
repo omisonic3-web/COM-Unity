@@ -266,28 +266,21 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
     const loadPersonalActivity = async () => {
       setPersonalActivityLoading(true);
       try {
-        const [requestResponse, offerResponse, projectResponse] = await Promise.all([
-          fetch("/api/requests", { credentials: "same-origin", cache: "no-store" }),
-          fetch("/api/offers", { credentials: "same-origin", cache: "no-store" }),
-          fetch("/api/projects", { credentials: "same-origin", cache: "no-store" })
-        ]);
-        if (!requestResponse.ok || !offerResponse.ok || !projectResponse.ok) {
-          throw new Error("Activitatea nu este disponibilă momentan.");
-        }
-        const [requestData, offerData, projectData] = await Promise.all([
-          requestResponse.json(), offerResponse.json(), projectResponse.json()
-        ]);
+        const response = await fetch("/api/activity", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Activitatea nu este disponibilă momentan.");
         if (!active) return;
-        const ownRequests = (requestData.requests || []).filter((item: { user_id: string }) => item.user_id === user.id);
-        const ownOffers = (offerData.offers || []).filter((item: { user_id: string }) => item.user_id === user.id);
-        const ownProjects = (projectData.projects || []).filter((item: { user_id: string | null }) => item.user_id === user.id);
-        const joinedProjects = (projectData.projects || []).filter((item: { is_member: boolean; user_id: string | null }) => item.is_member && item.user_id !== user.id);
-        const recent: PersonalActivityItem[] = [
-          ...ownRequests.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "request" as const })),
-          ...ownOffers.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "offer" as const })),
-          ...ownProjects.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "project" as const }))
-        ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 4);
-        setPersonalActivity({ requests: ownRequests.length, offers: ownOffers.length, projects: ownProjects.length, joinedProjects: joinedProjects.length, recent });
+        const summary = data.summary || {};
+        setPersonalActivity({
+          requests: Number(summary.requests || 0),
+          offers: Number(summary.offers || 0),
+          projects: Number(summary.projects || 0),
+          joinedProjects: Number(summary.joinedProjects || 0),
+          recent: Array.isArray(summary.recent) ? summary.recent.slice(0, 4) : []
+        });
       } catch {
         if (active) setPersonalActivity(null);
       } finally {
