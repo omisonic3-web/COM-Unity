@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, MapPin, CalendarDays, Trash2, CheckCircle2, Circle, X, HeartHandshake } from "lucide-react";
 
 type HelpOffer = {
@@ -12,6 +12,7 @@ function HelpOffers({ userId }: { userId: string }) {
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [zones, setZones] = useState<string[]>([]);
   const [items, setItems] = useState<HelpOffer[]>([]);
+  const requestSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -21,17 +22,26 @@ function HelpOffers({ userId }: { userId: string }) {
   const [zoneSearch, setZoneSearch] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true); setError("");
+    const requestId = ++requestSequence.current;
+    setLoading(true);
+    setError("");
     try {
       const response = await fetch("/api/offers", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca ofertele.");
+      if (requestId !== requestSequence.current) return;
       setItems(data.offers || []);
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la încărcare."); }
-    finally { setLoading(false); }
+    } catch (e) {
+      if (requestId === requestSequence.current) setError(e instanceof Error ? e.message : "Eroare la încărcare.");
+    } finally {
+      if (requestId === requestSequence.current) setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   useEffect(() => {
     fetch("/api/catalog", { credentials: "same-origin", cache: "no-store" })
