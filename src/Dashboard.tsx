@@ -137,6 +137,15 @@ function AvatarIllustration({ avatarId, size = 56 }: { avatarId: string; size?: 
   );
 }
 
+type PersonalActivityItem = {
+  id: string; title: string; created_at: string; kind: "request" | "offer" | "project";
+  status: string;
+};
+type PersonalActivitySummary = {
+  requests: number; offers: number; projects: number; joinedProjects: number;
+  recent: PersonalActivityItem[];
+};
+
 type ActivityNotification = {
   id: string; title: string; message: string; actor_name: string;
   entity_type: string | null; entity_id: string | null; read_at: string | null; created_at: string;
@@ -164,6 +173,8 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   const [deletionSaving, setDeletionSaving] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [messageNotice, setMessageNotice] = useState<{ sender: string; message: string } | null>(null);
+  const [personalActivity, setPersonalActivity] = useState<PersonalActivitySummary | null>(null);
+  const [personalActivityLoading, setPersonalActivityLoading] = useState(true);
   const [activityUnreadCount, setActivityUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -250,6 +261,43 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
     setActiveSection(activityNotice.entityType === 'project' ? 'projects' : activityNotice.entityType === 'request' ? 'requests' : 'overview');
     setActivityNotice(null);
   }, [activityNotice, refreshNotifications]);
+  useEffect(() => {
+    let active = true;
+    const loadPersonalActivity = async () => {
+      setPersonalActivityLoading(true);
+      try {
+        const [requestResponse, offerResponse, projectResponse] = await Promise.all([
+          fetch("/api/requests", { credentials: "same-origin", cache: "no-store" }),
+          fetch("/api/offers", { credentials: "same-origin", cache: "no-store" }),
+          fetch("/api/projects", { credentials: "same-origin", cache: "no-store" })
+        ]);
+        if (!requestResponse.ok || !offerResponse.ok || !projectResponse.ok) {
+          throw new Error("Activitatea nu este disponibilă momentan.");
+        }
+        const [requestData, offerData, projectData] = await Promise.all([
+          requestResponse.json(), offerResponse.json(), projectResponse.json()
+        ]);
+        if (!active) return;
+        const ownRequests = (requestData.requests || []).filter((item: { user_id: string }) => item.user_id === user.id);
+        const ownOffers = (offerData.offers || []).filter((item: { user_id: string }) => item.user_id === user.id);
+        const ownProjects = (projectData.projects || []).filter((item: { user_id: string | null }) => item.user_id === user.id);
+        const joinedProjects = (projectData.projects || []).filter((item: { is_member: boolean; user_id: string | null }) => item.is_member && item.user_id !== user.id);
+        const recent: PersonalActivityItem[] = [
+          ...ownRequests.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "request" as const })),
+          ...ownOffers.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "offer" as const })),
+          ...ownProjects.map((item: { id: string; title: string; created_at: string; status: string }) => ({ id: item.id, title: item.title, created_at: item.created_at, status: item.status, kind: "project" as const }))
+        ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 4);
+        setPersonalActivity({ requests: ownRequests.length, offers: ownOffers.length, projects: ownProjects.length, joinedProjects: joinedProjects.length, recent });
+      } catch {
+        if (active) setPersonalActivity(null);
+      } finally {
+        if (active) setPersonalActivityLoading(false);
+      }
+    };
+    void loadPersonalActivity();
+    return () => { active = false; };
+  }, [user.id]);
+
   useEffect(() => {
     void refreshUnread(false);
     void refreshNotifications(false);
@@ -476,12 +524,23 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
 
               <div className="dashboard-lower-grid">
                 <section className="dashboard-panel activity-panel">
-                  <div className="panel-heading"><div><h2>Activitatea mea</h2><p>Un rezumat al contribuției tale.</p></div><Clock3 size={19} /></div>
-                  <div className="dashboard-empty">
-                    <div className="empty-icon"><Compass size={24} /></div>
-                    <strong>Primul pas începe aici</strong>
-                    <p>După ce participi la cereri, oferte sau proiecte, activitatea ta va apărea în această zonă.</p>
-                  </div>
+                  <div className="panel-heading"><div><h2>Activitatea mea</h2><p>Contribuțiile și implicarea ta în comunitate.</p></div><Clock3 size={19} /></div>
+                  {personalActivityLoading ? <div className="dashboard-empty" role="status">Se încarcă activitatea ta...</div> : personalActivity ? <>
+                    <div className="personal-activity-stats">
+                      <button type="button" onClick={() => setActiveSection("requests")}><strong>{personalActivity.requests}</strong><span>Cereri publicate</span></button>
+                      <button type="button" onClick={() => setActiveSection("offers")}><strong>{personalActivity.offers}</strong><span>Oferte publicate</span></button>
+                      <button type="button" onClick={() => setActiveSection("projects")}><strong>{personalActivity.projects}</strong><span>Proiecte create</span></button>
+                      <button type="button" onClick={() => setActiveSection("projects")}><strong>{personalActivity.joinedProjects}</strong><span>Proiecte la care participi</span></button>
+                    </div>
+                    {personalActivity.recent.length > 0 ? <div className="personal-activity-recent">
+                      <h3>Activitate recentă</h3>
+                      {personalActivity.recent.map(item => <button type="button" key={item.kind + item.id} onClick={() => setActiveSection(item.kind === "request" ? "requests" : item.kind === "offer" ? "offers" : "projects")}>
+                        <span className={"personal-activity-dot " + item.kind} />
+                        <span><strong>{item.title}</strong><small>{item.kind === "request" ? "Cerere de ajutor" : item.kind === "offer" ? "Ofertă de ajutor" : "Proiect comunitar"} · {new Date(item.created_at).toLocaleDateString("ro-RO")}</small></span>
+                        <ArrowUpRight size={16} />
+                      </button>)}
+                    </div> : <div className="dashboard-empty personal-activity-empty"><div className="empty-icon"><Compass size={24} /></div><strong>Primul pas începe aici</strong><p>Publică o cerere, oferă sprijin sau alătură-te unui proiect comunitar.</p></div>}
+                  </> : <div className="dashboard-empty"><div className="empty-icon"><Compass size={24} /></div><strong>Activitatea nu este disponibilă</strong><p>Nu am putut încărca rezumatul. Încearcă din nou la următoarea vizită.</p></div>}
                 </section>
                 <section className="dashboard-panel profile-panel">
                   <div className="panel-heading"><div><h2>Contul meu</h2><p>Datele contului autentificat.</p></div><UserRound size={19} /></div>
