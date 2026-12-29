@@ -26,6 +26,7 @@ function HelpRequests({ userId }: { userId: string }) {
   const [responses, setResponses] = useState<Record<string, { id: string; user_id: string; message: string; created_at: string; author_name: string }[]>>({});
   const [responseDraft, setResponseDraft] = useState("");
   const [sendingResponse, setSendingResponse] = useState(false);
+  const sendingResponseLock = useRef(false);
 
   const load = useCallback(async () => {
     const requestId = ++requestSequence.current;
@@ -160,7 +161,11 @@ function HelpRequests({ userId }: { userId: string }) {
   }
 
   async function sendResponse(item: HelpRequest, event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSendingResponse(true); setError("");
+    event.preventDefault();
+    if (sendingResponseLock.current || responseDraft.trim().length < 10) return;
+    sendingResponseLock.current = true;
+    setSendingResponse(true);
+    setError("");
     try {
       const response = await fetch(`/api/requests/${encodeURIComponent(item.id)}/responses`, {
         method: "POST", credentials: "same-origin",
@@ -168,13 +173,17 @@ function HelpRequests({ userId }: { userId: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Răspunsul nu a putut fi trimis.");
-      setResponseDraft("");
+      if (expandedRequest === item.id) setResponseDraft("");
       const refreshed = await fetch(`/api/requests/${encodeURIComponent(item.id)}/responses`, { credentials: "same-origin", cache: "no-store" });
       const refreshedData = await refreshed.json();
       if (refreshed.ok) setResponses(current => ({ ...current, [item.id]: refreshedData.responses || [] }));
       setSuccess("Răspunsul a fost trimis. Autorul cererii va primi o notificare.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la trimiterea răspunsului."); }
-    finally { setSendingResponse(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Eroare la trimiterea răspunsului.");
+    } finally {
+      sendingResponseLock.current = false;
+      setSendingResponse(false);
+    }
   }
 
   const visible = items.filter(item => (filter === "all" || item.user_id === userId) && (!zoneSearch.trim() || (item.location || "").toLocaleLowerCase("ro").includes(zoneSearch.trim().toLocaleLowerCase("ro"))));
