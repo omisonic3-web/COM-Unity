@@ -370,3 +370,61 @@
 @media(max-width:380px) {
   .personal-activity-stats span { font-size:10px; }
 }
+
+
+/* Compact layouts for request, offer and project actions */
+.dashboard-layout[data-theme="community"] .request-card-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.dashboard-layout[data-theme="community"] .request-card-actions button {
+  min-height:42px;
+}
+.dashboard-layout[data-theme="community"] .request-form-row {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.dashboard-layout[data-theme="community"] .request-form-row > label {
+  min-width:0;
+}
+.dashboard-layout[data-theme="community"] .request-form-row input,
+.dashboard-layout[data-theme="community"] .request-form-row select {
+  width:100%;
+  min-width:0;
+}
+.dashboard-layout[data-theme="community"] .request-chat-composer textarea {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.dashboard-layout[data-theme="community"] .request-card-actions button:disabled {
+  opacity:.58;
+  cursor:wait;
+}
+@media(max-width:600px) {
+  .dashboard-layout[data-theme="community"] .request-form-row {
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .dashboard-layout[data-theme="community"] .request-card-actions button {
+    flex:1 1 100%;
+    justify-content:center;
+  }
+  .dashboard-layout[data-theme="community"] .request-chat-composer-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .dashboard-layout[data-theme="community"] .request-chat-composer-footer button {
+    min-height:44px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-layout[data-theme="community"] .request-card-actions button {
+    transition:none;
+  }
+}
