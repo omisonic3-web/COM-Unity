@@ -283,3 +283,50 @@
 @media(prefers-reduced-motion:reduce) {
   .dashboard-layout[data-theme="community"] .messages-loading-indicator { animation:none; border-top-color:var(--c-green); }
 }
+
+
+/* Accessible dashboard notifications and compact-screen positioning */
+.dashboard-layout .community-toast {
+  position:fixed; right:22px; z-index:1001; display:flex; flex-direction:column;
+  gap:6px; width:min(360px,calc(100vw - 44px)); padding:15px 18px;
+  border-radius:14px; text-align:left; font:inherit; cursor:pointer;
+  box-shadow:0 16px 45px rgba(0,0,0,.24); animation:community-toast-in .2s ease-out;
+}
+.dashboard-layout .community-toast strong { display:block; font-size:13px; line-height:1.4; }
+.dashboard-layout .community-toast span { display:block; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.dashboard-layout .community-toast small { display:block; margin-top:3px; font-size:11px; font-weight:700; }
+.dashboard-layout .community-toast-message {
+  top:22px; border:1px solid #6bdff255; background:#14253af2; color:#edf7ff;
+}
+.dashboard-layout .community-toast-message span { color:#aebed2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dashboard-layout .community-toast-message small { color:#70dff2; }
+.dashboard-layout .community-toast-activity {
+  top:22px; border:1px solid #a78bfa66; background:#1b1935f5; color:#f3efff;
+}
+.dashboard-layout .community-toast-message + .community-toast-activity { top:112px; }
+.dashboard-layout .community-toast-activity span { color:#c5bfdc; }
+.dashboard-layout .community-toast-activity small { color:#b9a4ff; }
+.dashboard-layout .community-toast:focus-visible {
+  outline:3px solid var(--c-clay,#b64e2b); outline-offset:3px;
+}
+.notification-popover { overscroll-behavior:contain; }
+.notification-popover button { overflow-wrap:anywhere; }
+@keyframes community-toast-in {
+  from { opacity:0; transform:translateY(-7px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(max-width:520px) {
+  .dashboard-layout .community-toast {
+    right:12px; width:calc(100vw - 24px); padding:13px 15px;
+  }
+  .dashboard-layout .community-toast-message { top:12px; }
+  .dashboard-layout .community-toast-message + .community-toast-activity { top:104px; }
+  .dashboard-layout .community-toast-activity { top:12px; }
+  .notification-popover {
+    top:64px !important; right:12px !important; width:calc(100vw - 24px) !important;
+    max-height:calc(100dvh - 78px) !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-layout .community-toast { animation:none; }
+}
