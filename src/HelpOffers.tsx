@@ -12,6 +12,8 @@ function HelpOffers({ userId }: { userId: string }) {
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [zones, setZones] = useState<string[]>([]);
   const [items, setItems] = useState<HelpOffer[]>([]);
+  const [busyItem, setBusyItem] = useState<string | null>(null);
+  const busyItems = useRef(new Set<string>());
   const requestSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -74,6 +76,10 @@ function HelpOffers({ userId }: { userId: string }) {
   }
 
   async function updateStatus(item: HelpOffer) {
+    if (busyItems.current.has(item.id)) return;
+    busyItems.current.add(item.id);
+    setBusyItem(item.id);
+    try {
     const status = item.status === "active" ? "closed" : "active";
     try {
       const response = await fetch(`/api/offers/${encodeURIComponent(item.id)}`, {
@@ -81,12 +87,20 @@ function HelpOffers({ userId }: { userId: string }) {
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.diagnostic ? `${data.error || "Actualizarea a eșuat."} Detalii tehnice: ${data.diagnostic}` : data.error || "Actualizarea a eșuat.");
+      if (!response.ok) throw new Error(data.error || "Actualizarea a eșuat.");
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Eroare."); }
+    } finally {
+      busyItems.current.delete(item.id);
+      setBusyItem(current => current === item.id ? null : current);
+    }
   }
 
   async function deleteOffer(item: HelpOffer) {
+    if (busyItems.current.has(item.id)) return;
+    busyItems.current.add(item.id);
+    setBusyItem(item.id);
+    try {
     if (!window.confirm("Sigur vrei să ștergi definitiv această ofertă?")) return;
     try {
       const response = await fetch(`/api/offers/${encodeURIComponent(item.id)}`, { method: "DELETE", credentials: "same-origin" });
@@ -94,6 +108,10 @@ function HelpOffers({ userId }: { userId: string }) {
       if (!response.ok) throw new Error(data.error || "Ștergerea a eșuat.");
       setSuccess("Oferta a fost ștearsă."); await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Eroare."); }
+    } finally {
+      busyItems.current.delete(item.id);
+      setBusyItem(current => current === item.id ? null : current);
+    }
   }
 
   const visible = items.filter(item => (filter === "all" || item.user_id === userId) && (!zoneSearch.trim() || (item.location || "").toLocaleLowerCase("ro").includes(zoneSearch.trim().toLocaleLowerCase("ro"))));
@@ -131,7 +149,7 @@ function HelpOffers({ userId }: { userId: string }) {
         <div className="request-card-top"><span className={item.status === "active" ? "request-status open" : "request-status closed"}>{item.status === "active" ? "Disponibilă" : "Indisponibilă"}</span><span className="request-category">{item.category}</span></div>
         <h2>{item.title}</h2><p className="request-description">{item.description}</p>
         <div className="request-meta"><span>Oferit de {item.author_name}</span>{item.location && <span><MapPin size={14}/>{item.location}</span>}<span><CalendarDays size={14}/>{new Date(item.created_at).toLocaleDateString("ro-RO")}</span></div>
-        {item.user_id === userId && <div className="request-card-actions"><button onClick={() => void updateStatus(item)}>{item.status === "active" ? <><CheckCircle2 size={15}/> Marchează indisponibilă</> : <><Circle size={15}/> Reactivează oferta</>}</button><button className="danger" onClick={() => void deleteOffer(item)}><Trash2 size={15}/> Șterge</button></div>}
+        {item.user_id === userId && <div className="request-card-actions"><button disabled={busyItem === item.id} onClick={() => void updateStatus(item)}>{item.status === "active" ? <><CheckCircle2 size={15}/> Marchează indisponibilă</> : <><Circle size={15}/> Reactivează oferta</>}</button><button className="danger" disabled={busyItem === item.id} onClick={() => void deleteOffer(item)}><Trash2 size={15}/> Șterge</button></div>}
       </article>)}</div>
     }
   </section>;
