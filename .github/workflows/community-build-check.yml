@@ -17,3 +17,50 @@ jobs:
         run: npm install
       - name: Typecheck and build
         run: npm run build
+      - name: Validate D1 migrations
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          database = sqlite3.connect(":memory:")
+          database.execute("PRAGMA foreign_keys = ON")
+          # The core users table is provisioned by the existing application schema.
+          database.execute("CREATE TABLE users (id TEXT PRIMARY KEY)")
+
+          migrations = sorted(Path("migrations").glob("*.sql"))
+          if not migrations:
+              raise SystemExit("No SQL migrations found")
+
+          for migration in migrations:
+              sql = migration.read_text(encoding="utf-8")
+              database.executescript(sql)
+              print(f"Validated {migration}")
+
+          # Migrations must be safe to re-run in already provisioned environments.
+          for migration in migrations:
+              database.executescript(migration.read_text(encoding="utf-8"))
+
+          expected_tables = {
+              "registration_acceptances",
+              "email_verification_tokens",
+              "auth_registration_attempts",
+              "auth_login_attempts",
+              "auth_password_resets",
+              "public_discovery",
+          }
+          actual_tables = {
+              row[0] for row in database.execute(
+                  "SELECT name FROM sqlite_master WHERE type = 'table'"
+              )
+          }
+          missing = expected_tables - actual_tables
+          if missing:
+              raise SystemExit(f"Missing tables after migrations: {sorted(missing)}")
+
+          violations = database.execute("PRAGMA foreign_key_check").fetchall()
+          if violations:
+              raise SystemExit(f"Foreign key violations: {violations}")
+
+          print(f"Validated {len(migrations)} migrations; re-run is idempotent.")
+          PY
