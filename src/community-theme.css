@@ -119,3 +119,58 @@
 @media (prefers-reduced-motion:reduce) {
   .dashboard-layout[data-theme="community"] .dashboard-action-card { transition:none; }
 }
+
+/* Initiative boards and messaging: shared civic surfaces */
+.dashboard-layout[data-theme="community"] .help-requests-module,
+.dashboard-layout[data-theme="community"] .messages-module {
+  --theme-text:var(--c-ink); --theme-muted:var(--c-muted); --theme-surface:var(--c-surface);
+  --theme-card:var(--c-surface); --theme-border:var(--c-line); --theme-accent:var(--c-green);
+  --theme-accent-soft:var(--c-soft); --theme-accent-border:var(--c-green);
+  color:var(--c-ink);
+}
+.dashboard-layout[data-theme="community"] .requests-toolbar,
+.dashboard-layout[data-theme="community"] .messages-toolbar {
+  background:var(--c-surface); border:1px solid var(--c-line); border-radius:20px; padding:16px;
+}
+.dashboard-layout[data-theme="community"] .request-card,
+.dashboard-layout[data-theme="community"] .messages-people,
+.dashboard-layout[data-theme="community"] .messages-thread {
+  background:var(--c-surface); border:1px solid var(--c-line); border-radius:22px; box-shadow:var(--c-shadow);
+}
+.dashboard-layout[data-theme="community"] .request-card { border-top:3px solid var(--c-green); }
+.dashboard-layout[data-theme="community"] .request-card-top h3,
+.dashboard-layout[data-theme="community"] .request-card-top h2,
+.dashboard-layout[data-theme="community"] .request-description,
+.dashboard-layout[data-theme="community"] .messages-thread-heading,
+.dashboard-layout[data-theme="community"] .messages-people button { color:var(--c-ink); }
+.dashboard-layout[data-theme="community"] .request-meta,
+.dashboard-layout[data-theme="community"] .request-conversation-kicker,
+.dashboard-layout[data-theme="community"] .request-chat-author,
+.dashboard-layout[data-theme="community"] .request-chat-empty,
+.dashboard-layout[data-theme="community"] .messages-empty { color:var(--c-muted); }
+.dashboard-layout[data-theme="community"] .request-category,
+.dashboard-layout[data-theme="community"] .request-message-count {
+  background:var(--c-soft); color:var(--c-green); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .request-card-actions,
+.dashboard-layout[data-theme="community"] .request-responses,
+.dashboard-layout[data-theme="community"] .request-chat-composer,
+.dashboard-layout[data-theme="community"] .message-compose { border-color:var(--c-line); }
+.dashboard-layout[data-theme="community"] .message-bubble,
+.dashboard-layout[data-theme="community"] .request-chat-bubble {
+  background:#f4eee4; color:var(--c-ink); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .message-bubble.own { background:var(--c-soft); border-color:#c3d9ce; }
+.dashboard-layout[data-theme="community"] .message-bubble p,
+.dashboard-layout[data-theme="community"] .message-bubble time { color:var(--c-ink); }
+.dashboard-layout[data-theme="community"] .message-compose textarea,
+.dashboard-layout[data-theme="community"] .request-chat-composer textarea,
+.dashboard-layout[data-theme="community"] .zone-search input {
+  background:var(--c-surface); color:var(--c-ink); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .requests-alert.error { background:#fbece7; color:#963c26; border-color:#e8c4b8; }
+.dashboard-layout[data-theme="community"] .requests-alert.success { background:var(--c-soft); color:var(--c-deep); border-color:#c3d9ce; }
+@media(max-width:600px) {
+  .dashboard-layout[data-theme="community"] .requests-toolbar,
+  .dashboard-layout[data-theme="community"] .messages-toolbar { padding:12px; }
+}
