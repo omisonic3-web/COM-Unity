@@ -53,9 +53,27 @@ export async function onRequestPost({ request, env }) {
     `).bind(tokenHash, new Date().toISOString()).first();
 
     if (!record) {
+      // Dacă răspunsul anterior s-a pierdut după commitul din D1,
+      // repetarea cererii trebuie să confirme starea deja activată.
+      const completed = await env.DB.prepare(`
+        SELECT users.verified
+        FROM email_verification_tokens
+        INNER JOIN users ON users.id = email_verification_tokens.user_id
+        WHERE email_verification_tokens.token_hash = ?
+          AND email_verification_tokens.consumed_at IS NOT NULL
+        LIMIT 1
+      `).bind(tokenHash).first();
+
+      if (Number(completed?.verified) === 1) {
+        return Response.json(
+          { ok: true, message: "Email verified successfully." },
+          { headers: { "Cache-Control": "no-store" } }
+        );
+      }
+
       return Response.json(
         { error: "Invalid or expired verification link." },
-        { status: 400 }
+        { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
 
