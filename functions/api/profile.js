@@ -7,14 +7,33 @@ async function ensureProfileTable(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY, avatar_id TEXT NOT NULL DEFAULT 'person-1', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)").run();
 }
 
+async function ensureProjectRatingsTable(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS project_ratings (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL,
+      reviewer_id TEXT NOT NULL,
+      reviewee_id TEXT NOT NULL,
+      rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(project_id, reviewer_id, reviewee_id),
+      CHECK (reviewer_id != reviewee_id),
+      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+      FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (reviewee_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+}
+
 export async function onRequestGet({ request, env }) {
   const auth = await requireUser(request, env);
   if (auth.error) return json({ error: auth.error }, auth.status);
   try {
     await ensureProfileTable(env);
+    await ensureProjectRatingsTable(env);
     const row = await env.DB.prepare("SELECT avatar_id FROM user_profiles WHERE user_id = ?").bind(auth.user.id).first();
-    let reputation = { average: 0, count: 0 };
-    try { reputation = await env.DB.prepare("SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS count FROM project_ratings WHERE reviewee_id = ?").bind(auth.user.id).first() || reputation; } catch { /* tabela apare la prima accesare a evaluărilor */ }
+    const reputation = await env.DB.prepare("SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS count FROM project_ratings WHERE reviewee_id = ?").bind(auth.user.id).first() || { average: 0, count: 0 };
     let completedProjects = 0;
     try {
       const completed = await env.DB.prepare("SELECT COUNT(DISTINCT p.id) AS count FROM projects p LEFT JOIN project_members pm ON pm.project_id = p.id WHERE p.status = 'completed' AND (p.user_id = ? OR pm.user_id = ?)").bind(auth.user.id, auth.user.id).first();
