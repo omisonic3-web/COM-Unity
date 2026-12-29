@@ -24,20 +24,19 @@ export async function onRequestPost({ request, env }) {
     ).bind(id, auth.user.id).run();
     if (joined.meta?.changes && project.user_id) {
       try {
-        
         const actor = await env.DB.prepare(
-        "SELECT display_name FROM users WHERE id = ?"
+          "SELECT display_name FROM users WHERE id = ?"
         ).bind(auth.user.id).first();
         await env.DB.prepare(`
-        INSERT INTO notifications
-        (id, user_id, actor_id, type, title, message, entity_type, entity_id)
-        VALUES (?, ?, ?, 'project_join', 'Membru nou în proiect', ?, 'project', ?)
+          INSERT INTO notifications
+            (id, user_id, actor_id, type, title, message, entity_type, entity_id)
+          VALUES (?, ?, ?, 'project_join', 'Membru nou în proiect', ?, 'project', ?)
         `).bind(
-        crypto.randomUUID(),
-        project.user_id,
-        auth.user.id,
-        `${actor?.display_name || "Un membru"} s-a înscris la proiectul tău.`,
-        id
+          crypto.randomUUID(),
+          project.user_id,
+          auth.user.id,
+          `${actor?.display_name || "Un membru"} s-a înscris la proiectul tău.`,
+          id
         ).run();
       } catch (notificationError) {
         // Înscrierea este deja salvată; notificarea nu trebuie să inducă o retrimitere.
