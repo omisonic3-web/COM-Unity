@@ -174,3 +174,36 @@
   .dashboard-layout[data-theme="community"] .requests-toolbar,
   .dashboard-layout[data-theme="community"] .messages-toolbar { padding:12px; }
 }
+
+/* Community recognition and administration */
+.dashboard-layout[data-theme="community"] .leaderboard-intro,
+.dashboard-layout[data-theme="community"] .leaderboard-member,
+.dashboard-layout[data-theme="community"] .admin-stat-card,
+.dashboard-layout[data-theme="community"] .admin-catalog,
+.dashboard-layout[data-theme="community"] .admin-members {
+  background:var(--c-surface); color:var(--c-ink); border-color:var(--c-line);
+  border-radius:20px; box-shadow:var(--c-shadow);
+}
+.dashboard-layout[data-theme="community"] .leaderboard-intro-icon,
+.dashboard-layout[data-theme="community"] .leaderboard-score,
+.dashboard-layout[data-theme="community"] .leaderboard-you,
+.dashboard-layout[data-theme="community"] .admin-kicker {
+  background:var(--c-soft); color:var(--c-green); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .leaderboard-note,
+.dashboard-layout[data-theme="community"] .admin-muted { color:var(--c-muted); }
+.dashboard-layout[data-theme="community"] .leaderboard-tabs button,
+.dashboard-layout[data-theme="community"] .admin-catalog-toggle {
+  background:var(--c-surface); color:var(--c-green); border-color:var(--c-line);
+}
+.dashboard-layout[data-theme="community"] .leaderboard-tabs button[aria-pressed="true"],
+.dashboard-layout[data-theme="community"] .leaderboard-tabs button.active {
+  background:var(--c-deep); color:white;
+}
+.dashboard-layout[data-theme="community"] .admin-table { color:var(--c-ink); }
+.dashboard-layout[data-theme="community"] .admin-table th,
+.dashboard-layout[data-theme="community"] .admin-table td { border-color:var(--c-line); }
+.dashboard-layout[data-theme="community"] .admin-table-wrap { overflow-x:auto; }
+.dashboard-layout[data-theme="community"] .admin-stat-grid { gap:16px; }
+.dashboard-layout[data-theme="community"] .admin-panel-heading,
+.dashboard-layout[data-theme="community"] .leaderboard-intro { border-color:var(--c-line); }
