@@ -226,3 +226,31 @@
   background:#245c4e !important; color:white !important;
 }
 .notification-popover[data-notification-theme="community"] button:focus-visible { outline:3px solid #b64e2b; outline-offset:2px; }
+
+
+/* Responsive consistency pass for community initiative boards */
+.dashboard-layout[data-theme="community"] .requests-list { gap:16px; }
+.dashboard-layout[data-theme="community"] .requests-empty {
+  min-height:150px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; gap:8px; padding:28px 20px;
+  border:1px dashed var(--c-line); background:rgba(255,255,255,.62);
+}
+.dashboard-layout[data-theme="community"] .requests-empty h2 { margin:2px 0; }
+.dashboard-layout[data-theme="community"] .requests-empty p { max-width:520px; margin:0; line-height:1.65; }
+.dashboard-layout[data-theme="community"] .request-card { padding:22px; }
+.dashboard-layout[data-theme="community"] .request-card h2 { line-height:1.3; overflow-wrap:anywhere; }
+.dashboard-layout[data-theme="community"] .request-meta { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.dashboard-layout[data-theme="community"] .requests-toolbar { gap:12px; }
+.dashboard-layout[data-theme="community"] .requests-filters { min-width:0; }
+.dashboard-layout[data-theme="community"] .requests-filters button[aria-pressed="true"],
+.dashboard-layout[data-theme="community"] .requests-filters button.selected {
+  background:var(--c-deep); border-color:var(--c-deep); color:#fff;
+}
+.dashboard-layout[data-theme="community"] .requests-refresh:disabled { opacity:.55; cursor:wait; }
+@media(max-width:760px) {
+  .dashboard-layout[data-theme="community"] .request-card { padding:16px; }
+  .dashboard-layout[data-theme="community"] .requests-toolbar { display:flex; flex-direction:column; align-items:stretch; }
+  .dashboard-layout[data-theme="community"] .zone-search { width:100%; min-width:0; }
+  .dashboard-layout[data-theme="community"] .requests-toolbar-actions { display:flex; gap:8px; }
+  .dashboard-layout[data-theme="community"] .requests-toolbar-actions .button { flex:1; justify-content:center; }
+}
