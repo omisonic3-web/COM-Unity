@@ -102,13 +102,17 @@ export async function onRequestPost({ request, env }) {
       VALUES (?, ?, ?, ?, ?, ?)
     `).bind(ratingId, id, auth.user.id, revieweeId, rating, comment).run();
 
-    await env.DB.prepare(`
-      INSERT INTO notifications (id, user_id, actor_id, type, title, message, entity_type, entity_id)
-      VALUES (?, ?, ?, 'project_rating', 'Ai primit o evaluare', ?, 'project', ?)
-    `).bind(
-      crypto.randomUUID(), revieweeId, auth.user.id,
-      `Ai primit o evaluare pentru proiectul „${project.title}”.`, id
-    ).run();
+    try {
+      await env.DB.prepare(
+        "INSERT INTO notifications (id, user_id, actor_id, type, title, message, entity_type, entity_id) VALUES (?, ?, ?, 'project_rating', 'Ai primit o evaluare', ?, 'project', ?)"
+      ).bind(
+        crypto.randomUUID(), revieweeId, auth.user.id,
+        'Ai primit o evaluare pentru proiectul „' + project.title + '”.', id
+      ).run();
+    } catch (notificationError) {
+      // Evaluarea este deja salvată; notificarea nu trebuie să inducă retrimiterea ei.
+      console.error("COM-Unity rating notification failed:", notificationError);
+    }
     return json({ ok: true, id: ratingId }, 201);
   } catch (error) {
     if (String(error?.message || "").includes("UNIQUE")) {
