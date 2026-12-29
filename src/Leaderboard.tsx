@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Award, RefreshCw, Star, Trophy, Users } from "lucide-react";
 
 type Member = {
@@ -22,24 +22,32 @@ function Leaderboard({ userId }: Props) {
   const [mode, setMode] = useState<"active" | "appreciated">("active");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const requestSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++requestSequence.current;
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/leaderboard", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Clasamentul nu a putut fi încărcat.");
-      setMembers(data.members || []);
+      if (requestId !== requestSequence.current) return;
+      setMembers(Array.isArray(data.members) ? data.members : []);
       setCurrentUserId(data.currentUserId || userId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "A apărut o eroare la încărcare.");
+      if (requestId === requestSequence.current) {
+        setError(e instanceof Error ? e.message : "A apărut o eroare la încărcare.");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   }, [userId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   const ranked = useMemo(() => {
     const eligible = mode === "appreciated" ? members.filter(member => member.ratingCount > 0) : members.filter(member => member.completedProjects > 0);
