@@ -44,7 +44,8 @@ export function DiscoveryManager({userId}: {userId:string}) {
     let live=true;
     Promise.all(["requests","offers","projects"].map(p => fetch("/api/"+p,{cache:"no-store"}).then(r => {if(!r.ok) throw Error(); return r.json();})))
       .then(data => {if(live) setItems(data.flatMap((d,i) => (d[["requests","offers","projects"][i]] || []).filter((e:Entry) => e.user_id===userId).map((e:Entry) => ({...e,kind:(["request","offer","project"] as Kind[])[i]}))));})
-      .catch(() => {if(live) setMessage("Nu am putut încărca inițiativele.");});
+      .catch(() => {if(live) setMessage("Nu am putut încărca inițiativele.");})
+      .finally(() => {if(live) setLoading(false);});
     fetch("/api/discovery",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(live) setPublished((d.entries||[]).map((e:Entry)=>e.kind+e.id));}).catch(()=>{});
     return ()=>{live=false;};
   },[userId]);
