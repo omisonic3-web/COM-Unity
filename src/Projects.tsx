@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, CalendarDays, Trash2, Users, X, FolderKanban, UserPlus, UserMinus, CheckCircle2, Circle } from "lucide-react";
 import ProjectRatings from "./ProjectRatings";
 
@@ -16,6 +16,8 @@ type Project = {
 
 function Projects({ userId }: { userId: string }) {
   const [items, setItems] = useState<Project[]>([]);
+  const [busyItem, setBusyItem] = useState<string | null>(null);
+  const busyItems = useRef(new Set<string>());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -73,6 +75,10 @@ function Projects({ userId }: { userId: string }) {
   }
 
   async function changeStatus(project: Project) {
+    if (busyItems.current.has(project.id)) return;
+    busyItems.current.add(project.id);
+    setBusyItem(project.id);
+    try {
     const status = project.status === "active" ? "completed" : "active";
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, {
@@ -87,6 +93,10 @@ function Projects({ userId }: { userId: string }) {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la actualizare.");
+    }
+    } finally {
+      busyItems.current.delete(project.id);
+      setBusyItem(current => current === project.id ? null : current);
     }
   }
 
@@ -106,6 +116,10 @@ function Projects({ userId }: { userId: string }) {
   }
 
   async function deleteProject(project: Project) {
+    if (busyItems.current.has(project.id)) return;
+    busyItems.current.add(project.id);
+    setBusyItem(project.id);
+    try {
     if (!window.confirm("Sigur vrei să ștergi definitiv acest proiect? Înscrierile asociate vor fi eliminate.")) return;
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, {
@@ -118,6 +132,10 @@ function Projects({ userId }: { userId: string }) {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la ștergere.");
+    }
+    } finally {
+      busyItems.current.delete(project.id);
+      setBusyItem(current => current === project.id ? null : current);
     }
   }
 
@@ -158,8 +176,8 @@ function Projects({ userId }: { userId: string }) {
         <div className="request-meta"><span>Organizat de {project.author_name}</span><span><Users size={14} />{project.member_count} participanți</span><span><CalendarDays size={14} />{new Date(project.created_at).toLocaleDateString("ro-RO")}</span></div>
         <div className="request-card-actions">
           {project.user_id === userId ? <>
-            <button onClick={() => void changeStatus(project)}>{project.status === "active" ? <><CheckCircle2 size={15} /> Marchează finalizat</> : <><Circle size={15} /> Redeschide proiectul</>}</button>
-            <button className="danger" onClick={() => void deleteProject(project)}><Trash2 size={15} /> Șterge</button>
+            <button disabled={busyItem === project.id} onClick={() => void changeStatus(project)}>{project.status === "active" ? <><CheckCircle2 size={15} /> Marchează finalizat</> : <><Circle size={15} /> Redeschide proiectul</>}</button>
+            <button className="danger" disabled={busyItem === project.id} onClick={() => void deleteProject(project)}><Trash2 size={15} /> Șterge</button>
           </> : project.status === "active" ? (
             <button onClick={() => void toggleMembership(project)}>{project.is_member ? <><UserMinus size={15} /> Retrage înscrierea</> : <><UserPlus size={15} /> Participă la proiect</>}</button>
           ) : <span>Înscrierile sunt închise.</span>}
