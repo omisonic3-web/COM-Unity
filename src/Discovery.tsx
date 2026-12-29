@@ -1,3 +1,5 @@
+import "./discovery.css";
+import { HandHeart, HeartHandshake, FolderKanban, Compass, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type Kind = "request" | "offer" | "project";
@@ -12,15 +14,15 @@ export function PublicDiscovery() {
     fetch("/api/discovery", { cache: "no-store" }).then(r => { if (!r.ok) throw Error(); return r.json(); })
       .then(d => setEntries(d.entries || [])).catch(() => setError(true));
   }, []);
-  return <section className="concept-container" id="descopera" style={{paddingBlock: 32}}>
-    <h2>Descoperă comunitatea</h2>
+  return <section className="concept-container discovery" id="descopera">
+    <div className="discovery-heading"><span className="discovery-icon"><Compass size={23}/></span><div><span className="discovery-eyebrow">COMUNITATEA ÎN ACȚIUNE</span><h2>Descoperă comunitatea</h2></div></div>
     <p>Inițiative publicate voluntar de membri. Pentru a răspunde, autentifică-te.</p>
     <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
-      {(["all","request","offer","project"] as const).map(k => <button key={k} type="button" className="c-btn c-btn-ghost" aria-pressed={filter===k} onClick={() => setFilter(k)}>{k==="all"?"Toate":labels[k]}</button>)}
+      {(["all","request","offer","project"] as const).map(k => <button key={k} type="button" className="c-btn c-btn-ghost discovery-filter" aria-pressed={filter===k} onClick={() => setFilter(k)}>{k==="all"?"Toate":labels[k]}</button>)}
     </div>
     {error ? <p>Panoul public nu este disponibil momentan.</p> : entries.length===0 ? <p>Nu există încă inițiative publice.</p> : null}
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:16,marginTop:16}}>
-      {entries.filter(e => filter==="all" || e.kind===filter).map(e => <article key={e.kind+e.id} className="c-notice"><div><small>{labels[e.kind]} · {e.category} {e.location}</small><h3>{e.title}</h3><p style={{whiteSpace:"pre-wrap"}}>{e.description}</p></div></article>)}
+    <div className="discovery-grid">
+      {entries.filter(e => filter==="all" || e.kind===filter).map(e => <article key={e.kind+e.id} className={"discovery-card discovery-"+e.kind}><div className="discovery-art">{e.kind==="request"?<HandHeart size={38}/>:e.kind==="offer"?<HeartHandshake size={38}/>:<FolderKanban size={38}/>}</div><div className="discovery-content"><small className="discovery-tag">{labels[e.kind]}{e.category ? " · "+e.category : ""}</small><h3>{e.title}</h3>{e.location && <small className="discovery-location"><MapPin size={14}/> {e.location}</small>}<p style={{whiteSpace:"pre-wrap"}}>{e.description}</p></div></article>)}
     </div>
   </section>;
 }
@@ -49,7 +51,7 @@ export function DiscoveryManager({userId}: {userId:string}) {
       setMessage(publish?"Publicat în comunitate.":"Retras din panoul public.");
     } catch {setMessage("Nu am putut actualiza publicarea.");} finally {setBusy(false);}
   }
-  return <section className="dashboard-card"><h2>Publicare în comunitate</h2><p>Alege ce inițiative proprii vrei să fie vizibile fără autentificare.</p>
+  return <section className="dashboard-card discovery-manager"><h2>Publicare în comunitate</h2><p>Alege ce inițiative proprii vrei să fie vizibile fără autentificare.</p>
     {message && <p role="status">{message}</p>}
     {items.map(e=><div key={e.kind+e.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginBlock:8}}>
       <span>{labels[e.kind]}: {e.title}</span><button type="button" className="button button-outline" disabled={busy || (!published.includes(e.kind+e.id) && e.status!=="open" && e.status!=="active")} onClick={()=>void toggle(e)}>{published.includes(e.kind+e.id)?"Retrage din public":"Publică în comunitate"}</button>
