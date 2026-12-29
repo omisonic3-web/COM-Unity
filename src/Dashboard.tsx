@@ -395,13 +395,13 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
         <span style={{ display: "block", color: "#c5bfdc", fontSize: 12 }}>{activityNotice.actor}: {activityNotice.message}</span>
         <small style={{ display: "block", marginTop: 8, color: "#b9a4ff" }}>Apasă pentru a vedea activitatea</small>
       </div>}
-      {notificationsOpen && createPortal(<div role="dialog" aria-label="Notificări" style={{ position: "fixed", zIndex: 2147483647, top: 76, right: 24, width: "min(370px, calc(100vw - 32px))", maxHeight: "min(430px, calc(100vh - 96px))", overflowY: "auto", padding: 12, border: "1px solid #34445c", borderRadius: 16, background: "#111d2d", color: "#edf4ff", boxShadow: "0 18px 50px #0009" }}>
+      {notificationsOpen && createPortal(<div role="dialog" aria-label="Notificări" data-notification-theme={theme} className="notification-popover" style={{ position: "fixed", zIndex: 2147483647, top: 76, right: 24, width: "min(370px, calc(100vw - 32px))", maxHeight: "min(430px, calc(100vh - 96px))", overflowY: "auto", padding: 12, border: "1px solid #34445c", borderRadius: 16, background: "#111d2d", color: "#edf4ff", boxShadow: "0 18px 50px #0009" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 6px 12px" }}>
                   <strong>Notificări</strong>
                   <button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Închide notificările" style={{ border: 0, background: "transparent", color: "#aebed2", cursor: "pointer", fontSize: 20 }}>×</button>
                 </div>
                 {notifications.length === 0 ? <p style={{ margin: 8, color: "#aebed2", fontSize: 13 }}>Nu ai notificări momentan.</p> : notifications.map(notification => (
-                  <button key={notification.id} type="button" onClick={() => void openNotification(notification)} style={{ display: "block", width: "100%", textAlign: "left", padding: 12, marginBottom: 7, border: "1px solid #34445c", borderRadius: 11, background: notification.read_at ? "#172538" : "#202f49", color: "inherit", cursor: "pointer" }}>
+                  <button key={notification.id} className={notification.read_at ? "notification-read" : "notification-unread"} type="button" onClick={() => void openNotification(notification)} style={{ display: "block", width: "100%", textAlign: "left", padding: 12, marginBottom: 7, border: "1px solid #34445c", borderRadius: 11, background: notification.read_at ? "#172538" : "#202f49", color: "inherit", cursor: "pointer" }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 13 }}>
                       {!notification.read_at && <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#8b7cff", flex: "0 0 auto" }} />}
                       {notification.title}
