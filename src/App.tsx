@@ -1,3 +1,4 @@
+import { PublicDiscovery } from "./Discovery";
 import { useEffect, useState, type FormEvent } from 'react';
 import Dashboard from './Dashboard';
 import {
@@ -289,6 +290,7 @@ function App() {
 
           <nav className="c-nav" aria-label="Navigare principală">
             <a href="#cum-functioneaza">Cum funcționează</a>
+            <a href="#descopera">Descoperă comunitatea</a>
             <a href="#panou">Panou ilustrativ</a>
             <a href="#platforma">Platformă</a>
             <a href="#garantii">Garanții</a>
@@ -351,6 +353,7 @@ function App() {
       )}
 
       <main>
+        <PublicDiscovery />
         {/* Hero */}
         <section className="concept-container c-hero" id="despre">
           <div>
