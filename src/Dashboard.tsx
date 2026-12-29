@@ -374,13 +374,23 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   useEffect(() => { localStorage.setItem('com-unity-theme', theme); }, [theme]);
 
   useEffect(() => {
+    if (activeSection !== 'overview' && activeSection !== 'profile') return;
     let active = true;
     fetch('/api/profile', { credentials: 'same-origin', cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (active && data?.user) { if (data.user.avatarId) setAvatarId(data.user.avatarId); setReputation({ average: Number(data.user.ratingAverage || 0), count: Number(data.user.ratingCount || 0), completedProjects: Number(data.user.completedProjects || 0) }); } })
+      .then(data => {
+        if (active && data?.user) {
+          if (data.user.avatarId) setAvatarId(data.user.avatarId);
+          setReputation({
+            average: Number(data.user.ratingAverage || 0),
+            count: Number(data.user.ratingCount || 0),
+            completedProjects: Number(data.user.completedProjects || 0)
+          });
+        }
+      })
       .catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [activeSection]);
 
   async function saveAvatar(nextAvatarId: string) {
     if (avatarSaving || nextAvatarId === avatarId) return;
