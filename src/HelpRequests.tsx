@@ -15,6 +15,7 @@ function HelpRequests({ userId }: { userId: string }) {
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const busyItems = useRef(new Set<string>());
   const requestSequence = useRef(0);
+  const createLock = useRef(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -62,7 +63,10 @@ function HelpRequests({ userId }: { userId: string }) {
   }, []);
 
   async function createRequest(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSaving(true); setError(""); setSuccess("");
+    event.preventDefault();
+    if (createLock.current) return;
+    createLock.current = true;
+    setSaving(true); setError(""); setSuccess("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const payload = Object.fromEntries(["title", "description", "category", "location"].map(key => [key, String(form.get(key) || "")]));
@@ -77,7 +81,7 @@ function HelpRequests({ userId }: { userId: string }) {
       formElement.reset();
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Eroare la publicare."); }
-    finally { setSaving(false); }
+    finally { createLock.current = false; setSaving(false); }
   }
 
   async function updateStatus(item: HelpRequest) {
