@@ -1,5 +1,5 @@
 import { PublicDiscovery } from "./Discovery";
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Dashboard from './Dashboard';
 import {
   ArrowRight,
@@ -136,6 +136,7 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
+  const authLock = useRef(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -190,6 +191,8 @@ function App() {
 
   async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (authLock.current) return;
+    authLock.current = true;
     const form = new FormData(event.currentTarget);
     setLoading(true);
     setError('');
@@ -241,6 +244,7 @@ function App() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'A apărut o eroare. Încearcă din nou.');
     } finally {
+      authLock.current = false;
       setLoading(false);
     }
   }
@@ -248,14 +252,16 @@ function App() {
   async function handleLogout() {
     setLoading(true);
     try {
-      await fetch('/api/auth/logout', {
+      const response = await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'same-origin'
       });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Nu am putut încheia sesiunea.');
       setUser(null);
       setNotice('Ai ieșit din cont.');
-    } catch {
-      setError('Nu am putut încheia sesiunea. Încearcă din nou.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Nu am putut încheia sesiunea. Încearcă din nou.');
     } finally {
       setLoading(false);
     }
