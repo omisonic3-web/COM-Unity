@@ -4,7 +4,10 @@ const sources = { request: ["help_requests", "open"], offer: ["help_offers", "ac
 
 export async function onRequestGet({ env }) {
   try {
-    const rows = await env.DB.prepare("SELECT kind, entity_id AS id, title, description, category, location, published_at FROM public_discovery ORDER BY published_at DESC LIMIT 100").all();
+    const rows = await env.DB.prepare(`SELECT d.kind, r.id, r.title, r.description, r.category, r.location, d.published_at FROM public_discovery d JOIN help_requests r ON d.kind='request' AND d.entity_id=r.id AND d.user_id=r.user_id WHERE r.status='open'
+      UNION ALL SELECT d.kind, o.id, o.title, o.description, o.category, o.location, d.published_at FROM public_discovery d JOIN help_offers o ON d.kind='offer' AND d.entity_id=o.id AND d.user_id=o.user_id WHERE o.status='active'
+      UNION ALL SELECT d.kind, p.id, p.title, p.description, NULL AS category, NULL AS location, d.published_at FROM public_discovery d JOIN projects p ON d.kind='project' AND d.entity_id=p.id AND d.user_id=p.user_id WHERE p.status='active'
+      ORDER BY published_at DESC LIMIT 100`).all();
     return json({ entries: rows.results || [] });
   } catch { return json({ error: "Panoul public nu este disponibil momentan." }, 500); }
 }
