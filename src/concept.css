@@ -1369,3 +1369,36 @@ body.concept-public-body {
     align-items: flex-start;
   }
 }
+
+/* Civic editorial system: connected shapes, warm paper, shared rhythm. */
+.concept-shell .c-hero { position:relative; }
+.concept-shell .c-section-head h2, .concept-shell .c-hero h1,
+.concept-shell .c-cta-box h2 { font-family:var(--serif); letter-spacing:-.035em; }
+.concept-shell .c-section { padding-block:clamp(48px,7vw,96px); }
+.concept-shell .c-step-card, .concept-shell .c-entry-card,
+.concept-shell .c-bento-card, .concept-shell .c-trust-card {
+  border:1px solid var(--line); border-radius:var(--radius-lg);
+  background:var(--surface); box-shadow:var(--shadow-sm);
+}
+.concept-shell .c-step-card, .concept-shell .c-entry-card,
+.concept-shell .c-bento-card, .concept-shell .c-trust-card {
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.concept-shell .c-step-card:hover, .concept-shell .c-entry-card:hover,
+.concept-shell .c-bento-card:hover, .concept-shell .c-trust-card:hover {
+  border-color:var(--line-strong); box-shadow:var(--shadow-md); transform:translateY(-2px);
+}
+.concept-shell .c-step-num, .concept-shell .c-bento-icon,
+.concept-shell .c-strip-icon { border-radius:16px; }
+.concept-shell .c-entry-card h3, .concept-shell .c-step-card h3,
+.concept-shell .c-bento-card h3, .concept-shell .c-trust-card h3 {
+  color:var(--ink); letter-spacing:-.02em;
+}
+.concept-shell .c-filters { gap:8px; flex-wrap:wrap; }
+.concept-shell .c-btn:focus-visible, .concept-shell a:focus-visible,
+.concept-shell button:focus-visible { outline:3px solid var(--terracotta); outline-offset:3px; }
+.concept-shell .c-cta-box { border-radius:32px; }
+@media (prefers-reduced-motion:reduce) {
+  .concept-shell .c-step-card, .concept-shell .c-entry-card,
+  .concept-shell .c-bento-card, .concept-shell .c-trust-card { transition:none; transform:none; }
+}
