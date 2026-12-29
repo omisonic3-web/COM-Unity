@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, MapPin, CalendarDays, Trash2, CheckCircle2, Circle, X, Send } from "lucide-react";
 
 type HelpRequest = {
@@ -12,6 +12,7 @@ function HelpRequests({ userId }: { userId: string }) {
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [zones, setZones] = useState<string[]>([]);
   const [items, setItems] = useState<HelpRequest[]>([]);
+  const requestSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -25,17 +26,26 @@ function HelpRequests({ userId }: { userId: string }) {
   const [sendingResponse, setSendingResponse] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true); setError("");
+    const requestId = ++requestSequence.current;
+    setLoading(true);
+    setError("");
     try {
       const response = await fetch("/api/requests", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca cererile.");
+      if (requestId !== requestSequence.current) return;
       setItems(data.requests || []);
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la încărcare."); }
-    finally { setLoading(false); }
+    } catch (e) {
+      if (requestId === requestSequence.current) setError(e instanceof Error ? e.message : "Eroare la încărcare.");
+    } finally {
+      if (requestId === requestSequence.current) setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   useEffect(() => {
     fetch("/api/catalog", { credentials: "same-origin", cache: "no-store" })
