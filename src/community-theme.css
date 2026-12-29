@@ -207,3 +207,22 @@
 .dashboard-layout[data-theme="community"] .admin-stat-grid { gap:16px; }
 .dashboard-layout[data-theme="community"] .admin-panel-heading,
 .dashboard-layout[data-theme="community"] .leaderboard-intro { border-color:var(--c-line); }
+
+/* Portal lives outside the dashboard: scope its theme explicitly. */
+.notification-popover[data-notification-theme="community"] {
+  background:#fff !important; color:#172e29 !important;
+  border-color:#e4dcd0 !important; box-shadow:0 12px 40px rgba(23,58,50,.16) !important;
+}
+.notification-popover[data-notification-theme="community"] .notification-read {
+  background:#fbf8f3 !important; border-color:#e4dcd0 !important;
+}
+.notification-popover[data-notification-theme="community"] .notification-unread {
+  background:#e6f0ec !important; border-color:#c3d9ce !important;
+}
+.notification-popover[data-notification-theme="community"] p,
+.notification-popover[data-notification-theme="community"] span,
+.notification-popover[data-notification-theme="community"] button[aria-label] { color:#52665e !important; }
+.notification-popover[data-notification-theme="community"] button:last-child:not(.notification-read):not(.notification-unread) {
+  background:#245c4e !important; color:white !important;
+}
+.notification-popover[data-notification-theme="community"] button:focus-visible { outline:3px solid #b64e2b; outline-offset:2px; }
