@@ -169,14 +169,18 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [activityNotice, setActivityNotice] = useState<{ id: string; title: string; message: string; actor: string; entityType: string | null } | null>(null);
   const latestActivityId = useRef<string | null>(null);
+  const notificationRequest = useRef(0);
+  const unreadRequest = useRef(0);
   const activityNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestUnreadId = useRef<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshUnread = useCallback(async (notify = false) => {
+    const requestId = ++unreadRequest.current;
     try {
       const response = await fetch('/api/messages?unread=1', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
+      if (requestId !== unreadRequest.current) return;
       setUnreadCount(data.unread_count || 0);
       const latest = data.latest;
       if (latest?.id) {
@@ -191,10 +195,12 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   }, []);
   const handleMessagesRead = useCallback(() => { void refreshUnread(false); }, [refreshUnread]);
   const refreshNotifications = useCallback(async (notify = false) => {
+    const requestId = ++notificationRequest.current;
     try {
       const response = await fetch('/api/notifications', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
+      if (requestId !== notificationRequest.current) return;
       setActivityUnreadCount(data.unread_count || 0);
       setNotifications(data.notifications || []);
       const latest = (data.notifications || []).find((item: { read_at: string | null }) => !item.read_at);
@@ -253,7 +259,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
     }, 15000);
     const onVisible = () => { if (document.visibilityState === 'visible') { void refreshUnread(true); void refreshNotifications(true); } };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); if (noticeTimer.current) clearTimeout(noticeTimer.current); if (activityNoticeTimer.current) clearTimeout(activityNoticeTimer.current); };
+    return () => { unreadRequest.current += 1; notificationRequest.current += 1; clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); if (noticeTimer.current) clearTimeout(noticeTimer.current); if (activityNoticeTimer.current) clearTimeout(activityNoticeTimer.current); };
   }, [refreshUnread, refreshNotifications]);
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
