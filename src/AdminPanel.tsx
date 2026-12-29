@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Users, HandHeart, HeartHandshake, FolderKanban, RefreshCw, ShieldCheck, ScrollText, Plus, MapPin, Tags, Power, Link2, Pencil, Trash2, Info, Save, Activity, Flag } from 'lucide-react';
 
 type Member = { id: string; display_name: string; email: string; role: string; verified: number; registered_at?: string | null };
@@ -84,6 +84,7 @@ function AdminPanel() {
   const [memberActivities, setMemberActivities] = useState<Record<string, MemberActivity>>({});
   const [memberActivityLoading, setMemberActivityLoading] = useState<string | null>(null);
   const [memberActivityError, setMemberActivityError] = useState('');
+  const memberActivityRequest = useRef(0);
 
   async function load() {
     setLoading(true); setError('');
@@ -230,14 +231,19 @@ function AdminPanel() {
   }
 
   async function toggleMemberActivity(memberId: string) {
+    const requestId = ++memberActivityRequest.current;
     if (expandedMemberId === memberId) {
       setExpandedMemberId(null);
+      setMemberActivityLoading(null);
       setMemberActivityError('');
       return;
     }
     setExpandedMemberId(memberId);
     setMemberActivityError('');
-    if (memberActivities[memberId]) return;
+    if (memberActivities[memberId]) {
+      setMemberActivityLoading(null);
+      return;
+    }
     setMemberActivityLoading(memberId);
     try {
       const response = await fetch(`/api/admin/members/${encodeURIComponent(memberId)}`, {
@@ -246,11 +252,14 @@ function AdminPanel() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Activitatea nu a putut fi încărcată.');
+      if (requestId !== memberActivityRequest.current) return;
       setMemberActivities(current => ({ ...current, [memberId]: { activity: data.activity || [], limited: Boolean(data.limited) } }));
     } catch (err) {
-      setMemberActivityError(err instanceof Error ? err.message : 'A apărut o eroare.');
+      if (requestId === memberActivityRequest.current) {
+        setMemberActivityError(err instanceof Error ? err.message : 'A apărut o eroare.');
+      }
     } finally {
-      setMemberActivityLoading(null);
+      if (requestId === memberActivityRequest.current) setMemberActivityLoading(null);
     }
   }
 
