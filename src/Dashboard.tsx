@@ -178,6 +178,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
   const [activityUnreadCount, setActivityUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationActionError, setNotificationActionError] = useState("");
   const [activityNotice, setActivityNotice] = useState<{ id: string; title: string; message: string; actor: string; entityType: string | null } | null>(null);
   const latestActivityId = useRef<string | null>(null);
   const notificationRequest = useRef(0);
@@ -232,34 +233,44 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
     } catch { /* notificările nu blochează dashboard-ul */ }
   }, []);
   const openNotification = useCallback(async (notification: ActivityNotification) => {
+    setNotificationActionError("");
     if (!notification.read_at) {
       try {
-        await fetch('/api/notifications', {
+        const response = await fetch('/api/notifications', {
           method: 'PATCH',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: notification.id })
         });
-      } catch { /* se sincronizează la următoarea încărcare */ }
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Notificarea nu a putut fi marcată ca citită.');
+      } catch (error) {
+        setNotificationActionError(error instanceof Error ? error.message : 'Notificarea nu a putut fi actualizată.');
+        return;
+      }
     }
     setNotificationsOpen(false);
-    setActiveSection(notification.entity_type === 'project' ? 'projects' : notification.entity_type === 'request' ? 'requests' : 'overview');
+    setActiveSection(notification.entity_type === 'project' ? 'projects' : notification.entity_type === 'request' ? 'requests' : notification.entity_type === 'offer' ? 'offers' : 'overview');
     await refreshNotifications(false);
   }, [refreshNotifications]);
   const openActivityNotice = useCallback(async () => {
     if (!activityNotice) return;
     try {
-      await fetch('/api/notifications', {
+      const response = await fetch('/api/notifications', {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: activityNotice.id })
       });
-    } catch { /* starea se va sincroniza la următoarea verificare */ }
-    setActivityUnreadCount(count => Math.max(0, count - 1));
-    await refreshNotifications(false);
-    setActiveSection(activityNotice.entityType === 'project' ? 'projects' : activityNotice.entityType === 'request' ? 'requests' : 'overview');
-    setActivityNotice(null);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Notificarea nu a putut fi actualizată.');
+      setActivityUnreadCount(count => Math.max(0, count - 1));
+      await refreshNotifications(false);
+      setActiveSection(activityNotice.entityType === 'project' ? 'projects' : activityNotice.entityType === 'request' ? 'requests' : activityNotice.entityType === 'offer' ? 'offers' : 'overview');
+      setActivityNotice(null);
+    } catch (error) {
+      setNotificationActionError(error instanceof Error ? error.message : 'Notificarea nu a putut fi actualizată.');
+    }
   }, [activityNotice, refreshNotifications]);
   useEffect(() => {
     let active = true;
@@ -469,7 +480,18 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
                     <span style={{ display: "block", marginTop: 7, color: "#8fa2bb", fontSize: 11 }}>{new Date(notification.created_at).toLocaleString("ro-RO")}</span>
                   </button>
                 ))}
-                {activityUnreadCount > 0 && <button type="button" onClick={async () => { await fetch('/api/notifications', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }); await refreshNotifications(false); }} style={{ width: "100%", padding: 9, border: 0, borderRadius: 9, background: "#263957", color: "#dce8ff", cursor: "pointer", fontSize: 12 }}>Marchează toate ca citite</button>}
+                {notificationActionError && <p role="alert" style={{ margin: "8px 6px", color: "#ffb8a8", fontSize: 12 }}>{notificationActionError}</p>}
+                {activityUnreadCount > 0 && <button type="button" onClick={async () => {
+                  setNotificationActionError("");
+                  try {
+                    const response = await fetch('/api/notifications', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) });
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(data.error || 'Notificările nu au putut fi actualizate.');
+                    await refreshNotifications(false);
+                  } catch (error) {
+                    setNotificationActionError(error instanceof Error ? error.message : 'Notificările nu au putut fi actualizate.');
+                  }
+                }} style={{ width: "100%", padding: 9, border: 0, borderRadius: 9, background: "#263957", color: "#dce8ff", cursor: "pointer", fontSize: 12 }}>Marchează toate ca citite</button>}
               </div>, document.body)}
       <main className="dashboard-main">
         <header className="dashboard-topbar">
