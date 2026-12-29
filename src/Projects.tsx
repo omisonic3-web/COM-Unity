@@ -101,6 +101,9 @@ function Projects({ userId }: { userId: string }) {
   }
 
   async function toggleMembership(project: Project) {
+    if (busyItems.current.has(project.id)) return;
+    busyItems.current.add(project.id);
+    setBusyItem(project.id);
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(project.id)}/join`, {
         method: project.is_member ? "DELETE" : "POST",
@@ -112,6 +115,9 @@ function Projects({ userId }: { userId: string }) {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la înscriere.");
+    } finally {
+      busyItems.current.delete(project.id);
+      setBusyItem(current => current === project.id ? null : current);
     }
   }
 
@@ -179,7 +185,7 @@ function Projects({ userId }: { userId: string }) {
             <button disabled={busyItem === project.id} onClick={() => void changeStatus(project)}>{project.status === "active" ? <><CheckCircle2 size={15} /> Marchează finalizat</> : <><Circle size={15} /> Redeschide proiectul</>}</button>
             <button className="danger" disabled={busyItem === project.id} onClick={() => void deleteProject(project)}><Trash2 size={15} /> Șterge</button>
           </> : project.status === "active" ? (
-            <button onClick={() => void toggleMembership(project)}>{project.is_member ? <><UserMinus size={15} /> Retrage înscrierea</> : <><UserPlus size={15} /> Participă la proiect</>}</button>
+            <button disabled={busyItem === project.id} onClick={() => void toggleMembership(project)}>{project.is_member ? <><UserMinus size={15} /> Retrage înscrierea</> : <><UserPlus size={15} /> Participă la proiect</>}</button>
           ) : <span>Înscrierile sunt închise.</span>}
         </div>
         {project.status === "completed" && <ProjectRatings projectId={project.id} />}
