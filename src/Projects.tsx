@@ -18,6 +18,8 @@ function Projects({ userId }: { userId: string }) {
   const [items, setItems] = useState<Project[]>([]);
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const busyItems = useRef(new Set<string>());
+  const requestSequence = useRef(0);
+  const createLock = useRef(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -26,24 +28,31 @@ function Projects({ userId }: { userId: string }) {
   const [filter, setFilter] = useState<"all" | "mine" | "joined">("all");
 
   const load = useCallback(async () => {
+    const requestId = ++requestSequence.current;
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/projects", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca proiectele.");
+      if (requestId !== requestSequence.current) return;
       setItems(data.projects || []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Eroare la încărcare.");
+      if (requestId === requestSequence.current) setError(e instanceof Error ? e.message : "Eroare la încărcare.");
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (createLock.current) return;
+    createLock.current = true;
     setSaving(true);
     setError("");
     setSuccess("");
@@ -70,6 +79,7 @@ function Projects({ userId }: { userId: string }) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la publicare.");
     } finally {
+      createLock.current = false;
       setSaving(false);
     }
   }
