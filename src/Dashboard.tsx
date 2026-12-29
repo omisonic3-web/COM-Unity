@@ -1,3 +1,4 @@
+import { DiscoveryManager } from "./Discovery";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import HelpRequests from './HelpRequests';
@@ -439,6 +440,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
             <div className="welcome-orb"><Globe2 size={36} /></div>
           </div>
 
+          {activeSection === 'overview' && <DiscoveryManager userId={user.id} />}
           {activeSection === 'overview' && (
             <>
               <div className="dashboard-section-heading">
