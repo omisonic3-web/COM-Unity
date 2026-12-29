@@ -393,17 +393,17 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
         </div>
       </aside>
 
-      {messageNotice && <div role="status" onClick={() => { setActiveSection("messages"); setMessageNotice(null); }} style={{ position: "fixed", zIndex: 1000, right: 22, top: 22, width: "min(360px, calc(100vw - 44px))", padding: "15px 18px", border: "1px solid #6bdff255", borderRadius: 14, background: "#14253af2", boxShadow: "0 16px 45px #0008", color: "#edf7ff", cursor: "pointer" }}>
-        <strong style={{ display: "block", marginBottom: 5 }}>Mesaj nou de la {messageNotice.sender}</strong>
-        <span style={{ display: "block", color: "#aebed2", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{messageNotice.message}</span>
-        <small style={{ display: "block", marginTop: 8, color: "#70dff2" }}>Apasă pentru a deschide mesajele</small>
-      </div>}
-      {activityNotice && <div role="status" onClick={() => void openActivityNotice()} style={{ position: "fixed", zIndex: 1001, right: 22, top: messageNotice ? 112 : 22, width: "min(360px, calc(100vw - 44px))", padding: "15px 18px", border: "1px solid #a78bfa66", borderRadius: 14, background: "#1b1935f5", boxShadow: "0 16px 45px #0008", color: "#f3efff", cursor: "pointer" }}>
-        <strong style={{ display: "block", marginBottom: 5 }}>{activityNotice.title}</strong>
-        <span style={{ display: "block", color: "#c5bfdc", fontSize: 12 }}>{activityNotice.actor}: {activityNotice.message}</span>
-        <small style={{ display: "block", marginTop: 8, color: "#b9a4ff" }}>Apasă pentru a vedea activitatea</small>
-      </div>}
-      {notificationsOpen && createPortal(<div role="dialog" aria-label="Notificări" data-notification-theme={theme} className="notification-popover" style={{ position: "fixed", zIndex: 2147483647, top: 76, right: 24, width: "min(370px, calc(100vw - 32px))", maxHeight: "min(430px, calc(100vh - 96px))", overflowY: "auto", padding: 12, border: "1px solid #34445c", borderRadius: 16, background: "#111d2d", color: "#edf4ff", boxShadow: "0 18px 50px #0009" }}>
+      {messageNotice && <button type="button" className="community-toast community-toast-message" onClick={() => { setActiveSection("messages"); setMessageNotice(null); }} aria-label="Mesaj nou. Deschide mesajele.">
+        <strong>Mesaj nou de la {messageNotice.sender}</strong>
+        <span>{messageNotice.message}</span>
+        <small>Deschide mesajele</small>
+      </button>}
+      {activityNotice && <button type="button" className="community-toast community-toast-activity" onClick={() => void openActivityNotice()} aria-label="Notificare nouă. Vezi activitatea.">
+        <strong>{activityNotice.title}</strong>
+        <span>{activityNotice.actor}: {activityNotice.message}</span>
+        <small>Vezi activitatea</small>
+      </button>}
+      {notificationsOpen && createPortal(<div id="community-notifications" role="region" aria-label="Notificări" data-notification-theme={theme} className="notification-popover" style={{ position: "fixed", zIndex: 2147483647, top: 76, right: 24, width: "min(370px, calc(100vw - 32px))", maxHeight: "min(430px, calc(100vh - 96px))", overflowY: "auto", padding: 12, border: "1px solid #34445c", borderRadius: 16, background: "#111d2d", color: "#edf4ff", boxShadow: "0 18px 50px #0009" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 6px 12px" }}>
                   <strong>Notificări</strong>
                   <button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Închide notificările" style={{ border: 0, background: "transparent", color: "#aebed2", cursor: "pointer", fontSize: 20 }}>×</button>
@@ -426,7 +426,7 @@ function Dashboard({ user, onLogout, loading, onProfileUpdated }: Props) {
           <button type="button" className="dashboard-home-button" onClick={() => { setActiveSection('overview'); setEditingProfile(false); }} aria-label="Înapoi la pagina principală"><House size={16} /><span>Pagina principală</span></button>
           <div className="dashboard-account">
             <div style={{ position: "relative" }}>
-              <button type="button" aria-label={activityUnreadCount ? `${activityUnreadCount} notificări necitite` : "Notificări"} aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen(open => !open); void refreshNotifications(false); }} style={{ position: "relative", border: 0, background: "transparent", color: "inherit", cursor: "pointer", padding: 8 }}>
+              <button type="button" aria-label={activityUnreadCount ? `${activityUnreadCount} notificări necitite` : "Notificări"} aria-expanded={notificationsOpen} aria-controls="community-notifications" onClick={() => { setNotificationsOpen(open => !open); void refreshNotifications(false); }} style={{ position: "relative", border: 0, background: "transparent", color: "inherit", cursor: "pointer", padding: 8 }}>
                 <Bell size={19} />
                 {activityUnreadCount > 0 && <span className="message-unread-badge" style={{ position: "absolute", top: -2, right: -3 }}>{activityUnreadCount > 99 ? "99+" : activityUnreadCount}</span>}
               </button>
