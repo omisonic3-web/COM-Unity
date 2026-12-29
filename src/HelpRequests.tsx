@@ -222,7 +222,7 @@ function HelpRequests({ userId }: { userId: string }) {
         <h2>{item.title}</h2><p className="request-description">{item.description}</p>
         <div className="request-meta"><span>Publicat de {item.author_name}</span>{item.location && <span><MapPin size={14}/>{item.location}</span>}<span><CalendarDays size={14}/>{new Date(item.created_at).toLocaleDateString("ro-RO")}</span></div>
         <div className="request-card-actions">
-          {item.user_id !== userId && item.status === "open" && <button onClick={() => void toggleResponses(item)}>Oferă ajutor / Vezi răspunsurile</button>}
+          {item.user_id !== userId && item.status === "open" && <button onClick={() => void toggleResponses(item)}>Oferă ajutor</button>}
           {item.user_id === userId && <><button onClick={() => void toggleResponses(item)}>Vezi conversația</button><button disabled={busyItem === item.id} onClick={() => void updateStatus(item)}>{item.status === "open" ? <><CheckCircle2 size={15}/> Marchează rezolvată</> : <><Circle size={15}/> Redeschide</>}</button><button className="danger" disabled={busyItem === item.id} onClick={() => void deleteRequest(item)}><Trash2 size={15}/> Șterge</button></>}
         </div>
         {expandedRequest === item.id && <div className="request-responses">
