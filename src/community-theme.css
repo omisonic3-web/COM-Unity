@@ -254,3 +254,32 @@
   .dashboard-layout[data-theme="community"] .requests-toolbar-actions { display:flex; gap:8px; }
   .dashboard-layout[data-theme="community"] .requests-toolbar-actions .button { flex:1; justify-content:center; }
 }
+
+
+/* Message thread loading and compact-screen behavior */
+.dashboard-layout[data-theme="community"] .messages-loading-indicator {
+  width:22px; height:22px; display:inline-block; border:2px solid var(--c-line);
+  border-top-color:var(--c-green); border-radius:50%; animation:community-message-spin .75s linear infinite;
+}
+.dashboard-layout[data-theme="community"] .messages-empty {
+  min-height:180px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:10px; text-align:center; padding:24px;
+}
+.dashboard-layout[data-theme="community"] .message-person:focus-visible,
+.dashboard-layout[data-theme="community"] .message-compose button:focus-visible,
+.dashboard-layout[data-theme="community"] .message-compose textarea:focus-visible {
+  outline:3px solid var(--c-clay); outline-offset:2px;
+}
+.dashboard-layout[data-theme="community"] .message-compose textarea { min-height:48px; }
+@keyframes community-message-spin { to { transform:rotate(360deg); } }
+@media(max-width:700px) {
+  .dashboard-layout[data-theme="community"] .messages-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .dashboard-layout[data-theme="community"] .messages-people { max-height:230px; }
+  .dashboard-layout[data-theme="community"] .messages-thread { min-height:380px; }
+  .dashboard-layout[data-theme="community"] .messages-list { min-height:180px; max-height:min(48vh,420px); }
+  .dashboard-layout[data-theme="community"] .message-compose { gap:8px; }
+  .dashboard-layout[data-theme="community"] .message-compose .button { min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-layout[data-theme="community"] .messages-loading-indicator { animation:none; border-top-color:var(--c-green); }
+}
