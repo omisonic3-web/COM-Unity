@@ -16,9 +16,14 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
   const [threadLoading, setThreadLoading] = useState(false);
   const [error, setError] = useState("");
   const threadRequest = useRef(0);
+  const listRequest = useRef(0);
+  const selectedRef = useRef(selected);
+  const sendingLock = useRef(false);
 
   const load = useCallback(async () => {
-    setLoading(true); setError("");
+    const requestId = ++listRequest.current;
+    setLoading(true);
+    setError("");
     try {
       const [memberResponse, conversationResponse] = await Promise.all([
         fetch("/api/members", { credentials: "same-origin", cache: "no-store" }),
@@ -28,10 +33,14 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
       const conversationData = await conversationResponse.json();
       if (!memberResponse.ok) throw new Error(memberData.error || "Nu am putut încărca membrii.");
       if (!conversationResponse.ok) throw new Error(conversationData.error || "Nu am putut încărca conversațiile.");
+      if (requestId !== listRequest.current) return;
       setMembers(memberData.members || []);
       setConversations(conversationData.conversations || []);
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la încărcare."); }
-    finally { setLoading(false); }
+    } catch (e) {
+      if (requestId === listRequest.current) setError(e instanceof Error ? e.message : "Eroare la încărcare.");
+    } finally {
+      if (requestId === listRequest.current) setLoading(false);
+    }
   }, []);
 
   const loadThread = useCallback(async (otherId: string) => {
@@ -46,11 +55,14 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca conversația.");
       if (requestId !== threadRequest.current) return;
       setMessages(data.messages || []);
-      onRead?.();
-      // Mark as read only after the thread has loaded; this must not block message display.
+      // The API requires JSON content type even though this update has no payload.
       void fetch(`/api/messages?with=${encodeURIComponent(otherId)}`, {
         method: "PATCH",
-        credentials: "same-origin"
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      }).then(response => {
+        if (response.ok && selectedRef.current === otherId) onRead?.();
       }).catch(() => {});
     } catch (e) {
       if (requestId === threadRequest.current) setError(e instanceof Error ? e.message : "Eroare la încărcarea conversației.");
@@ -59,26 +71,43 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
     }
   }, [onRead]);
 
-  useEffect(() => { void load(); }, [load]);
-  useEffect(() => { void loadThread(selected); }, [selected, loadThread]);
+  useEffect(() => {
+    void load();
+    return () => { listRequest.current += 1; };
+  }, [load]);
+  useEffect(() => {
+    selectedRef.current = selected;
+    void loadThread(selected);
+    return () => { threadRequest.current += 1; };
+  }, [selected, loadThread]);
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || !draft.trim()) return;
-    setSending(true); setError("");
+    const receiverId = selected;
+    const message = draft.trim();
+    if (!receiverId || !message || sendingLock.current) return;
+    sendingLock.current = true;
+    setSending(true);
+    setError("");
     try {
       const response = await fetch("/api/messages", {
         method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ receiver_id: selected, message: draft.trim() })
+        body: JSON.stringify({ receiver_id: receiverId, message })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Mesajul nu a putut fi trimis.");
-      setDraft("");
-      await loadThread(selected);
+      if (selectedRef.current === receiverId) {
+        setDraft("");
+        await loadThread(receiverId);
+      }
       await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la trimitere."); }
-    finally { setSending(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Eroare la trimitere.");
+    } finally {
+      sendingLock.current = false;
+      setSending(false);
+    }
   }
 
   const selectedMember = members.find(member => member.id === selected);
@@ -95,7 +124,7 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
       <aside className="dashboard-panel messages-people">
         <h3><Users size={17}/> Membri</h3>
         {loading ? <p>Se încarcă...</p> : members.length === 0 ? <p>Nu există alți membri confirmați.</p> : members.map(member =>
-          <button key={member.id} className={selected === member.id ? "message-person selected" : "message-person"} onClick={() => setSelected(member.id)}>
+          <button key={member.id} className={selected === member.id ? "message-person selected" : "message-person"} onClick={() => { selectedRef.current = member.id; setSelected(member.id); }}>
             <span className="message-avatar">{member.display_name.trim().charAt(0).toUpperCase() || "M"}</span><span>{member.display_name}</span>
             {conversations.find(item => item.user_id === member.id)?.unread_count ? <span className="message-unread-badge">{conversations.find(item => item.user_id === member.id)?.unread_count}</span> : null}
           </button>
