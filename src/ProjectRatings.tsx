@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Star, Send, Users, MessageSquare } from "lucide-react";
 
 type Participant = { id: string; name: string; role: string };
@@ -20,8 +20,11 @@ function ProjectRatings({ projectId }: { projectId: string }) {
   const [selected, setSelected] = useState("");
   const [score, setScore] = useState(5);
   const [comment, setComment] = useState("");
+  const loadSequence = useRef(0);
+  const submitLock = useRef(false);
 
   async function load() {
+    const requestId = ++loadSequence.current;
     setLoading(true);
     setError("");
     try {
@@ -30,20 +33,27 @@ function ProjectRatings({ projectId }: { projectId: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Evaluările nu au putut fi încărcate.");
+      if (requestId !== loadSequence.current) return;
       setParticipants(data.participants || []);
       setRatings(data.ratings || []);
       setCanReview(Boolean(data.canReview));
       setMyId(data.myId || "");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Eroare la încărcarea evaluărilor.");
-    } finally { setLoading(false); }
+      if (requestId === loadSequence.current) setError(e instanceof Error ? e.message : "Eroare la încărcarea evaluărilor.");
+    } finally {
+      if (requestId === loadSequence.current) setLoading(false);
+    }
   }
 
-  useEffect(() => { if (open) void load(); }, [open, projectId]);
+  useEffect(() => {
+    if (open) void load();
+    return () => { loadSequence.current += 1; };
+  }, [open, projectId]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected) return;
+    if (!selected || submitLock.current) return;
+    submitLock.current = true;
     setSaving(selected); setError(""); setSuccess("");
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/ratings`, {
@@ -58,7 +68,7 @@ function ProjectRatings({ projectId }: { projectId: string }) {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la salvare.");
-    } finally { setSaving(""); }
+    } finally { submitLock.current = false; setSaving(""); }
   }
 
   const myRatings = new Set(ratings.filter(item => item.reviewer_id === myId).map(item => item.reviewee_id));
