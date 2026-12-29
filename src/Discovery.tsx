@@ -10,9 +10,14 @@ export function PublicDiscovery() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [filter, setFilter] = useState<"all" | Kind>("all");
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let active = true;
     fetch("/api/discovery", { cache: "no-store" }).then(r => { if (!r.ok) throw Error(); return r.json(); })
-      .then(d => setEntries(d.entries || [])).catch(() => setError(true));
+      .then(data => { if (active) setEntries(data.entries || []); })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
   return <section className="concept-container discovery" id="descopera">
     <div className="discovery-heading"><span className="discovery-icon"><Compass size={23}/></span><div><span className="discovery-eyebrow">COMUNITATEA ÎN ACȚIUNE</span><h2>Descoperă comunitatea</h2></div></div>
@@ -20,9 +25,11 @@ export function PublicDiscovery() {
     <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
       {(["all","request","offer","project"] as const).map(k => <button key={k} type="button" className="c-btn c-btn-ghost discovery-filter" aria-pressed={filter===k} onClick={() => setFilter(k)}>{k==="all"?"Toate":labels[k]}</button>)}
     </div>
-    {error ? <p>Panoul public nu este disponibil momentan.</p> : entries.length===0 ? <p>Nu există încă inițiative publice.</p> : null}
-    <div className="discovery-grid">
-      {entries.filter(e => filter==="all" || e.kind===filter).map(e => <article key={e.kind+e.id} className={"discovery-card discovery-"+e.kind}><div className="discovery-art">{e.kind==="request"?<HandHeart size={38}/>:e.kind==="offer"?<HeartHandshake size={38}/>:<FolderKanban size={38}/>}</div><div className="discovery-content"><small className="discovery-tag">{labels[e.kind]}{e.category ? " · "+e.category : ""}</small><h3>{e.title}</h3>{e.location && <small className="discovery-location"><MapPin size={14}/> {e.location}</small>}<p style={{whiteSpace:"pre-wrap"}}>{e.description}</p></div></article>)}
+    {error ? <div className="discovery-state discovery-state-error" role="alert"><strong>Nu am putut încărca inițiativele.</strong><span>Verifică conexiunea și încearcă din nou mai târziu.</span></div> :
+      loading ? <div className="discovery-state" role="status" aria-live="polite"><span className="discovery-loader" aria-hidden="true"/><strong>Descoperim inițiativele comunității…</strong><span>Pregătim cele mai recente cereri, oferte și proiecte.</span></div> :
+      entries.filter(e => filter==="all" || e.kind===filter).length===0 ? <div className="discovery-state"><strong>{entries.length===0 ? "Comunitatea abia începe." : "Nu sunt inițiative în această categorie."}</strong><span>{entries.length===0 ? "Revino în curând pentru a descoperi primele inițiative." : "Alege alt filtru pentru a explora ce se întâmplă în comunitate."}</span></div> : null}
+    <div className="discovery-grid" aria-busy={loading}>
+      {!loading && !error && entries.filter(e => filter==="all" || e.kind===filter).map(e => <article key={e.kind+e.id} className={"discovery-card discovery-"+e.kind}><div className="discovery-art">{e.kind==="request"?<HandHeart size={38}/>:e.kind==="offer"?<HeartHandshake size={38}/>:<FolderKanban size={38}/>}</div><div className="discovery-content"><small className="discovery-tag">{labels[e.kind]}{e.category ? " · "+e.category : ""}</small><h3>{e.title}</h3>{e.location && <small className="discovery-location"><MapPin size={14}/> {e.location}</small>}<p style={{whiteSpace:"pre-wrap"}}>{e.description}</p></div></article>)}
     </div>
   </section>;
 }
@@ -32,6 +39,7 @@ export function DiscoveryManager({userId}: {userId:string}) {
   const [published,setPublished] = useState<string[]>([]);
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
+  const [loading,setLoading] = useState(true);
   useEffect(() => {
     let live=true;
     Promise.all(["requests","offers","projects"].map(p => fetch("/api/"+p,{cache:"no-store"}).then(r => {if(!r.ok) throw Error(); return r.json();})))
@@ -53,6 +61,8 @@ export function DiscoveryManager({userId}: {userId:string}) {
   }
   return <section className="dashboard-card discovery-manager"><h2>Publicare în comunitate</h2><p>Alege ce inițiative proprii vrei să fie vizibile fără autentificare.</p>
     {message && <p role="status">{message}</p>}
+    {loading ? <div className="discovery-manager-state" role="status">Se încarcă inițiativele tale…</div> :
+      items.length===0 ? <div className="discovery-manager-state">Nu ai încă inițiative eligibile pentru publicare. Creează o cerere, o ofertă sau un proiect pentru a le putea prezenta comunității.</div> : null}
     {items.map(e=><div key={e.kind+e.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginBlock:8}}>
       <span>{labels[e.kind]}: {e.title}</span><button type="button" className="button button-outline" disabled={busy || (!published.includes(e.kind+e.id) && e.status!=="open" && e.status!=="active")} onClick={()=>void toggle(e)}>{published.includes(e.kind+e.id)?"Retrage din public":"Publică în comunitate"}</button>
     </div>)}
