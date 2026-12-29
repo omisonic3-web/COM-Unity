@@ -12,6 +12,8 @@ function HelpRequests({ userId }: { userId: string }) {
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [zones, setZones] = useState<string[]>([]);
   const [items, setItems] = useState<HelpRequest[]>([]);
+  const [busyItem, setBusyItem] = useState<string | null>(null);
+  const busyItems = useRef(new Set<string>());
   const requestSequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,6 +80,10 @@ function HelpRequests({ userId }: { userId: string }) {
   }
 
   async function updateStatus(item: HelpRequest) {
+    if (busyItems.current.has(item.id)) return;
+    busyItems.current.add(item.id);
+    setBusyItem(item.id);
+    try {
     const status = item.status === "open" ? "closed" : "open";
     try {
       const response = await fetch(`/api/requests/${encodeURIComponent(item.id)}`, {
@@ -88,9 +94,17 @@ function HelpRequests({ userId }: { userId: string }) {
       if (!response.ok) throw new Error(data.error || "Actualizarea a eșuat.");
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Eroare."); }
+    } finally {
+      busyItems.current.delete(item.id);
+      setBusyItem(current => current === item.id ? null : current);
+    }
   }
 
   async function deleteRequest(item: HelpRequest) {
+    if (busyItems.current.has(item.id)) return;
+    busyItems.current.add(item.id);
+    setBusyItem(item.id);
+    try {
     if (!window.confirm("Sigur vrei să ștergi definitiv această cerere?")) return;
     try {
       const response = await fetch(`/api/requests/${encodeURIComponent(item.id)}`, { method: "DELETE", credentials: "same-origin" });
@@ -138,6 +152,10 @@ function HelpRequests({ userId }: { userId: string }) {
     setExpandedRequest(item.id);
     setResponseDraft("");
     setError("");
+    } finally {
+      busyItems.current.delete(item.id);
+      setBusyItem(current => current === item.id ? null : current);
+    }
   }
 
   async function sendResponse(item: HelpRequest, event: FormEvent<HTMLFormElement>) {
@@ -195,7 +213,7 @@ function HelpRequests({ userId }: { userId: string }) {
         <div className="request-meta"><span>Publicat de {item.author_name}</span>{item.location && <span><MapPin size={14}/>{item.location}</span>}<span><CalendarDays size={14}/>{new Date(item.created_at).toLocaleDateString("ro-RO")}</span></div>
         <div className="request-card-actions">
           {item.user_id !== userId && item.status === "open" && <button onClick={() => void toggleResponses(item)}>Oferă ajutor / Vezi răspunsurile</button>}
-          {item.user_id === userId && <><button onClick={() => void toggleResponses(item)}>Vezi conversația</button><button onClick={() => void updateStatus(item)}>{item.status === "open" ? <><CheckCircle2 size={15}/> Marchează rezolvată</> : <><Circle size={15}/> Redeschide</>}</button><button className="danger" onClick={() => void deleteRequest(item)}><Trash2 size={15}/> Șterge</button></>}
+          {item.user_id === userId && <><button onClick={() => void toggleResponses(item)}>Vezi conversația</button><button disabled={busyItem === item.id} onClick={() => void updateStatus(item)}>{item.status === "open" ? <><CheckCircle2 size={15}/> Marchează rezolvată</> : <><Circle size={15}/> Redeschide</>}</button><button className="danger" disabled={busyItem === item.id} onClick={() => void deleteRequest(item)}><Trash2 size={15}/> Șterge</button></>}
         </div>
         {expandedRequest === item.id && <div className="request-responses">
           <div className="request-conversation-heading">
