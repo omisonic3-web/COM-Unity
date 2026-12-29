@@ -67,9 +67,9 @@ function Leaderboard({ userId }: Props) {
       <button type="button" className="requests-refresh" onClick={() => void load()} disabled={loading} aria-label="Reîncarcă clasamentul"><RefreshCw size={17} /></button>
     </div>
 
-    <div className="leaderboard-tabs" role="tablist" aria-label="Tipul clasamentului">
-      <button type="button" role="tab" aria-selected={mode === "active"} className={mode === "active" ? "selected" : ""} onClick={() => setMode("active")}><Users size={16} /> Cei mai activi</button>
-      <button type="button" role="tab" aria-selected={mode === "appreciated"} className={mode === "appreciated" ? "selected" : ""} onClick={() => setMode("appreciated")}><Star size={16} /> Cei mai apreciați</button>
+    <div className="leaderboard-tabs" role="group" aria-label="Filtrează clasamentul">
+      <button type="button" aria-pressed={mode === "active"} className={mode === "active" ? "selected" : ""} onClick={() => setMode("active")}><Users size={16} /> Cele mai multe proiecte finalizate</button>
+      <button type="button" aria-pressed={mode === "appreciated"} className={mode === "appreciated" ? "selected" : ""} onClick={() => setMode("appreciated")}><Star size={16} /> Cei mai apreciați</button>
     </div>
 
     {error && <div className="requests-alert error" role="alert">{error}</div>}
