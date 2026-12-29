@@ -1,0 +1,23 @@
+.discovery { padding-block: 48px; scroll-margin-top: 90px; }
+.discovery-heading { display:flex; align-items:center; gap:16px; }
+.discovery-heading h2 { margin:4px 0; font-family:var(--serif); font-size:clamp(28px,4vw,46px); line-height:1.12; color:var(--ink); }
+.discovery-icon { display:grid; place-items:center; width:52px; height:52px; flex-shrink:0; border-radius:17px; background:var(--sage-soft); color:var(--sage); }
+.discovery-eyebrow { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--sage); }
+.discovery > p { color:var(--ink-soft); max-width:650px; line-height:1.6; }
+.discovery-filter[aria-pressed="true"] { background:var(--sage-deep); border-color:var(--sage-deep); color:white; }
+.discovery-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:20px; margin-top:24px; }
+.discovery-card { border:1px solid var(--line); background:var(--surface); border-radius:22px; overflow:hidden; box-shadow:var(--shadow-sm); transition:transform .2s,box-shadow .2s; min-width:0; }
+.discovery-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+.discovery-art { height:104px; display:grid; place-items:center; color:var(--sage); background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.65),transparent 40%),var(--sage-soft); }
+.discovery-request .discovery-art { background-color:var(--terracotta-soft); color:var(--terracotta-dark); }
+.discovery-project .discovery-art { background-color:var(--amber-soft); color:var(--amber); }
+.discovery-content { padding:22px; overflow-wrap:anywhere; }
+.discovery-content h3 { font-size:20px; line-height:1.3; margin:10px 0; color:var(--ink); }
+.discovery-content p { color:var(--ink-soft); line-height:1.55; }
+.discovery-tag { font-weight:700; color:var(--sage); }
+.discovery-location { display:flex; align-items:center; gap:4px; color:var(--ink-muted); }
+.discovery-manager { display:flex; flex-direction:column; gap:10px; }
+.discovery-manager > div { justify-content:space-between; padding:12px; border:1px solid var(--border, #dce2e0); border-radius:12px; }
+.discovery-manager button { flex-shrink:0; }
+@media (max-width:600px) { .discovery { padding-block:28px; } .discovery-content { padding:16px; } .discovery-art { height:80px; } }
+@media (prefers-reduced-motion:reduce) { .discovery-card { transition:none; } .discovery-card:hover { transform:none; } }
