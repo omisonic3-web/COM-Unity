@@ -157,10 +157,6 @@ function HelpRequests({ userId }: { userId: string }) {
     setExpandedRequest(item.id);
     setResponseDraft("");
     setError("");
-    } finally {
-      busyItems.current.delete(item.id);
-      setBusyItem(current => current === item.id ? null : current);
-    }
   }
 
   async function sendResponse(item: HelpRequest, event: FormEvent<HTMLFormElement>) {
