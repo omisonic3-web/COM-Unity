@@ -67,7 +67,7 @@
     .error { color: #ff9999; }
     .success { color: #8ce3b0; }
 
-    .hidden { display: none; }
+    .hidden { display: none; }\n    button.button { border: 0; cursor: pointer; font: inherit; }
   </style>
 </head>
 <body>
@@ -77,7 +77,7 @@
     <h1 id="title">Verificăm adresa ta de email</h1>
     <p id="message">Te rugăm să aștepți câteva momente.</p>
     <p class="status" id="status">Se procesează...</p>
-    <a class="button hidden" id="home" href="/">Înapoi la COM-Unity</a>
+    <button class="button hidden" id="retry" type="button">Încearcă din nou</button>\n    <a class="button hidden" id="home" href="/">Înapoi la COM-Unity</a>
   </main>
 
   <script>
@@ -86,55 +86,84 @@
     const status = document.getElementById("status");
     const icon = document.getElementById("icon");
     const home = document.getElementById("home");
+    const retry = document.getElementById("retry");
+    const token = new URLSearchParams(location.search).get("token");
+    let verifying = false;
+
+    // Eliminăm tokenul din bara de adrese, dar îl păstrăm în memorie pentru retry.
+    history.replaceState({}, document.title, location.pathname);
 
     async function verifyEmail() {
-      const token = new URLSearchParams(location.search).get("token");
-      history.replaceState({}, document.title, location.pathname);
-
+      if (verifying) return;
       if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
-        showError("Link de verificare invalid.");
+        showError("Linkul de verificare este invalid sau incomplet.", false);
         return;
       }
+
+      verifying = true;
+      retry.classList.add("hidden");
+      home.classList.add("hidden");
+      icon.textContent = "✉️";
+      title.textContent = "Verificăm adresa ta de email";
+      message.textContent = "Te rugăm să aștepți câteva momente.";
+      status.textContent = "Se procesează...";
+      status.className = "status";
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
 
       try {
         const response = await fetch("/api/auth/verify", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ token })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+          cache: "no-store",
+          signal: controller.signal
         });
 
-        const data = await response.json();
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("Serverul a returnat un răspuns neașteptat. Încearcă din nou.");
+        }
 
+        const data = await response.json();
         if (!response.ok || !data.ok) {
           throw new Error(data.error || "Verificarea nu a reușit.");
         }
 
         icon.textContent = "✓";
         title.textContent = "Email verificat!";
-        message.textContent =
-          "Adresa ta de email a fost confirmată. Contul COM-Unity este activ.";
-        status.textContent =
-          "Poți reveni pe platformă și te poți autentifica.";
+        message.textContent = "Adresa ta de email a fost confirmată. Contul COM-Unity este activ.";
+        status.textContent = "Poți reveni pe platformă și te poți autentifica.";
         status.className = "status success";
         home.classList.remove("hidden");
-
       } catch (error) {
-        showError(error.message);
+        const timedOut = error?.name === "AbortError";
+        showError(
+          timedOut
+            ? "Serverul nu a răspuns în 15 secunde. Verifică conexiunea și încearcă din nou."
+            : (error?.message || "A apărut o problemă de conexiune."),
+          true
+        );
+      } finally {
+        clearTimeout(timeout);
+        verifying = false;
       }
     }
 
-    function showError(text) {
+    function showError(text, canRetry) {
       icon.textContent = "⚠️";
-      title.textContent = "Verificarea nu a reușit";
+      title.textContent = "Nu am putut confirma adresa";
       message.textContent = text;
-      status.textContent =
-        "Linkul poate fi expirat sau deja utilizat.";
+      status.textContent = canRetry
+        ? "Linkul este păstrat în această pagină. Poți relua verificarea."
+        : "Solicită un nou link de verificare dacă mesajul nu este valid.";
       status.className = "status error";
       home.classList.remove("hidden");
+      if (canRetry) retry.classList.remove("hidden");
     }
 
+    retry.addEventListener("click", verifyEmail);
     verifyEmail();
   </script>
 </body>
