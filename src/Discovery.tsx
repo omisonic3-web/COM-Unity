@@ -11,21 +11,24 @@ export function PublicDiscovery() {
   const [filter, setFilter] = useState<"all" | Kind>("all");
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError(false);
     fetch("/api/discovery", { cache: "no-store" }).then(r => { if (!r.ok) throw Error(); return r.json(); })
       .then(data => { if (active) setEntries(data.entries || []); })
       .catch(() => { if (active) setError(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [retry]);
   return <section className="concept-container discovery" id="descopera">
     <div className="discovery-heading"><span className="discovery-icon"><Compass size={23}/></span><div><span className="discovery-eyebrow">COMUNITATEA ÎN ACȚIUNE</span><h2>Descoperă comunitatea</h2></div></div>
     <p>Inițiative publicate voluntar de membri. Pentru a răspunde, autentifică-te.</p>
     <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
       {(["all","request","offer","project"] as const).map(k => <button key={k} type="button" className="c-btn c-btn-ghost discovery-filter" aria-pressed={filter===k} onClick={() => setFilter(k)}>{k==="all"?"Toate":labels[k]}</button>)}
     </div>
-    {error ? <div className="discovery-state discovery-state-error" role="alert"><strong>Nu am putut încărca inițiativele.</strong><span>Verifică conexiunea și încearcă din nou mai târziu.</span></div> :
+    {error ? <div className="discovery-state discovery-state-error" role="alert"><strong>Nu am putut încărca inițiativele.</strong><span>Verifică conexiunea și încearcă din nou.</span><button type="button" className="c-btn c-btn-ghost discovery-filter" onClick={() => setRetry(value => value + 1)}>Reîncearcă</button></div> :
       loading ? <div className="discovery-state" role="status" aria-live="polite"><span className="discovery-loader" aria-hidden="true"/><strong>Descoperim inițiativele comunității…</strong><span>Pregătim cele mai recente cereri, oferte și proiecte.</span></div> :
       entries.filter(e => filter==="all" || e.kind===filter).length===0 ? <div className="discovery-state"><strong>{entries.length===0 ? "Comunitatea abia începe." : "Nu sunt inițiative în această categorie."}</strong><span>{entries.length===0 ? "Revino în curând pentru a descoperi primele inițiative." : "Alege alt filtru pentru a explora ce se întâmplă în comunitate."}</span></div> : null}
     <div className="discovery-grid" aria-busy={loading}>
