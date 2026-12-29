@@ -68,34 +68,39 @@ export async function onRequestPost({ request, env }) {
       VALUES (?, ?, ?, ?)
     `).bind(responseId, id, auth.user.id, message).run();
 
-    if (auth.user.id === helpRequest.user_id) {
-      await env.DB.prepare(`
-        INSERT INTO notifications
-          (id, user_id, actor_id, type, title, message, entity_type, entity_id)
-        SELECT ?, r.user_id, ?, 'request_response', 'Ai primit un mesaj în conversație', ?, 'request', ?
-        FROM help_request_responses r
-        WHERE r.request_id = ? AND r.user_id != ?
-        GROUP BY r.user_id
-      `).bind(
-        crypto.randomUUID(),
-        auth.user.id,
-        `Autorul a răspuns în conversația „${helpRequest.title}”.`,
-        id,
-        id,
-        auth.user.id
-      ).run();
-    } else {
-      await env.DB.prepare(`
-        INSERT INTO notifications
-          (id, user_id, actor_id, type, title, message, entity_type, entity_id)
-        VALUES (?, ?, ?, 'request_response', 'Ai primit un răspuns la cererea ta', ?, 'request', ?)
-      `).bind(
-        crypto.randomUUID(),
-        helpRequest.user_id,
-        auth.user.id,
-        `Un membru ți-a răspuns la cererea „${helpRequest.title}”.`,
-        id
-      ).run();
+    try {
+      if (auth.user.id === helpRequest.user_id) {
+        await env.DB.prepare(`
+          INSERT INTO notifications
+            (id, user_id, actor_id, type, title, message, entity_type, entity_id)
+          SELECT ?, r.user_id, ?, 'request_response', 'Ai primit un mesaj în conversație', ?, 'request', ?
+          FROM help_request_responses r
+          WHERE r.request_id = ? AND r.user_id != ?
+          GROUP BY r.user_id
+        `).bind(
+          crypto.randomUUID(),
+          auth.user.id,
+          `Autorul a răspuns în conversația „${helpRequest.title}”.`,
+          id,
+          id,
+          auth.user.id
+        ).run();
+      } else {
+        await env.DB.prepare(`
+          INSERT INTO notifications
+            (id, user_id, actor_id, type, title, message, entity_type, entity_id)
+          VALUES (?, ?, ?, 'request_response', 'Ai primit un răspuns la cererea ta', ?, 'request', ?)
+        `).bind(
+          crypto.randomUUID(),
+          helpRequest.user_id,
+          auth.user.id,
+          `Un membru ți-a răspuns la cererea „${helpRequest.title}”.`,
+          id
+        ).run();
+      }
+    } catch (notificationError) {
+      // Mesajul a fost salvat; notificarea nu trebuie să provoace o retrimitere duplicată.
+      console.error("COM-Unity request response notification failed:", notificationError);
     }
 
     return json({ ok: true, id: responseId }, 201);
