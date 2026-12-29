@@ -1,4 +1,3 @@
-
 import { validOrigin, writeAuditLog } from "../_utils/session.js";
 
 const COOKIE_NAME = "__Host-comunity_session";
@@ -25,9 +24,7 @@ function getSessionToken(request) {
     const name = cookie.slice(0, separator).trim();
     const value = cookie.slice(separator + 1).trim();
 
-    if (name === COOKIE_NAME) {
-      return value;
-    }
+    if (name === COOKIE_NAME) return value;
   }
 
   return null;
@@ -41,24 +38,10 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  const expiredCookie = [
-    `${COOKIE_NAME}=`,
-    "Path=/",
-    "Max-Age=0",
-    "HttpOnly",
-    "Secure",
-    "SameSite=Lax"
-  ].join("; ");
-
-  const headers = {
-    "Set-Cookie": expiredCookie,
-    "Cache-Control": "no-store"
-  };
-
   if (!env.DB) {
     return Response.json(
       { error: "Database unavailable" },
-      { status: 503, headers }
+      { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
 
@@ -82,25 +65,39 @@ export async function onRequestPost({ request, env }) {
       `).bind(tokenHash).run();
 
       if (sessionUser?.role === "admin" && Number(deleted?.meta?.changes || 0) > 0) {
-        await writeAuditLog(env, sessionUser.id, "auth.admin_logout");
+        try {
+          await writeAuditLog(env, sessionUser.id, "auth.admin_logout");
+        } catch (auditError) {
+          // Auditarea nu trebuie să transforme o deconectare reușită într-un eșec.
+          console.error("COM-Unity admin logout audit failed:", auditError);
+        }
       }
     }
 
+    const expiredCookie = [
+      `${COOKIE_NAME}=`,
+      "Path=/",
+      "Max-Age=0",
+      "HttpOnly",
+      "Secure",
+      "SameSite=Lax"
+    ].join("; ");
+
     return Response.json(
-      {
-        ok: true,
-        message: "Logged out successfully."
-      },
+      { ok: true, message: "Logged out successfully." },
       {
         status: 200,
-        headers
+        headers: {
+          "Set-Cookie": expiredCookie,
+          "Cache-Control": "no-store"
+        }
       }
     );
-
   } catch (error) {
+    console.error("COM-Unity logout failed:", error);
     return Response.json(
       { error: "Logout failed." },
-      { status: 500, headers }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
