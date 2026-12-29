@@ -24,6 +24,8 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  let stage = "parse_request";
+
   try {
     if (!hasJsonContentType(request)) {
       return Response.json(
@@ -42,8 +44,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    stage = "hash_token";
     const tokenHash = await hashToken(token);
 
+    stage = "find_token";
     const record = await env.DB.prepare(`
       SELECT id, user_id
       FROM email_verification_tokens
@@ -78,6 +82,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Marker unic pentru consumarea tokenului
+    stage = "consume_and_activate";
     const consumedAt =
       new Date().toISOString() + ":" + crypto.randomUUID();
 
@@ -119,9 +124,15 @@ export async function onRequestPost({ request, env }) {
     );
 
   } catch (error) {
+    console.error(
+      "COM-Unity email verification failed:",
+      stage,
+      error?.name || "Error",
+      error?.message || "Unknown error"
+    );
     return Response.json(
       { error: "Verification failed." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
