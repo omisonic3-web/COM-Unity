@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, RefreshCw, Send, Users } from "lucide-react";
 
 type Member = { id: string; display_name: string };
@@ -13,7 +13,9 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [threadLoading, setThreadLoading] = useState(false);
   const [error, setError] = useState("");
+  const threadRequest = useRef(0);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -33,11 +35,16 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
   }, []);
 
   const loadThread = useCallback(async (otherId: string) => {
-    if (!otherId) { setMessages([]); return; }
+    const requestId = ++threadRequest.current;
+    if (!otherId) { setMessages([]); setThreadLoading(false); return; }
+    setThreadLoading(true);
+    setMessages([]);
+    setError("");
     try {
       const response = await fetch(`/api/messages?with=${encodeURIComponent(otherId)}`, { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Nu am putut încărca conversația.");
+      if (requestId !== threadRequest.current) return;
       setMessages(data.messages || []);
       onRead?.();
       // Mark as read only after the thread has loaded; this must not block message display.
@@ -45,7 +52,11 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
         method: "PATCH",
         credentials: "same-origin"
       }).catch(() => {});
-    } catch (e) { setError(e instanceof Error ? e.message : "Eroare la încărcarea conversației."); }
+    } catch (e) {
+      if (requestId === threadRequest.current) setError(e instanceof Error ? e.message : "Eroare la încărcarea conversației.");
+    } finally {
+      if (requestId === threadRequest.current) setThreadLoading(false);
+    }
   }, [onRead]);
 
   useEffect(() => { void load(); }, [load]);
@@ -94,7 +105,7 @@ function Messages({ userId, onRead }: { userId: string; onRead?: () => void }) {
         {selected ? <>
           <div className="messages-thread-heading"><span className="message-avatar">{selectedName.trim().charAt(0).toUpperCase() || "M"}</span><div><strong>{selectedName}</strong><small>Conversație privată</small></div></div>
           <div className="messages-list">
-            {messages.length === 0 ? <div className="messages-empty"><MessageCircle size={25}/><p>Nu există mesaje. Trimite primul mesaj!</p></div> : messages.map(item =>
+            {threadLoading ? <div className="messages-empty" role="status" aria-live="polite"><span className="messages-loading-indicator" aria-hidden="true"/><p>Se încarcă conversația…</p></div> : messages.length === 0 ? <div className="messages-empty"><MessageCircle size={25}/><p>Nu există mesaje. Trimite primul mesaj!</p></div> : messages.map(item =>
               <div key={item.id} className={item.sender_id === userId ? "message-bubble own" : "message-bubble"}>
                 <p>{item.message}</p><time>{new Date(item.created_at).toLocaleString("ro-RO")}</time>
               </div>
